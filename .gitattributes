@@ -1,0 +1,3 @@
+Dockerfile export-ignore
+docker-compose.yml export-ignore
+.editorconfig export-ignore

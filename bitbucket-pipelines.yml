@@ -1,0 +1,106 @@
+# Bitbucket Pipelines - esportscz/deploy
+#
+# Push to master:
+#   1. PHPStan + Coding Standard + Tests in parallel
+#   2. Version check + conditional tag:
+#      - version > latest tag → create tag
+#      - version == latest tag → skip (normal dev commit)
+#      - version < latest tag → fail (protection against accidental downgrade)
+#
+# Required setup (Repository settings → Pipelines → SSH keys):
+#   Generate an SSH key pair and add the public key as an Access Key with write permission.
+#   This is needed for the "Tag release" step to push the tag to the remote.
+#
+# PHP version: pinned to 7.2 - the minimum supported version of this package.
+# Testing on the lowest supported version is the strictest backwards-compatibility check.
+# PHPStan (phpstan.neon) separately targets PHP 8.4 to cover the upper end statically.
+#
+# Image strategy:
+#   php:7.2-cli     - PHP quality steps (PHPStan, PHPCS, Tests)
+#   composer:2      - git-dependent steps (version check, tag release); includes php + git + curl
+
+image: php:7.2-cli
+
+definitions:
+    caches:
+        composer: ~/.composer/cache
+
+    steps:
+        - step: &phpstan
+              name: PHPStan
+              caches:
+                  - composer
+              script:
+                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+                  - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+                  - docker-php-ext-install zip
+                  - export COMPOSER_ALLOW_SUPERUSER=1
+                  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer cache
+                  - composer check:phpstan
+
+        - step: &phpcs
+              name: Coding Standard
+              caches:
+                  - composer
+              script:
+                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+                  - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+                  - docker-php-ext-install zip
+                  - export COMPOSER_ALLOW_SUPERUSER=1
+                  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer cache
+                  - composer check:phpcs
+
+        - step: &tests
+              name: Tests
+              caches:
+                  - composer
+              script:
+                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
+                  - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
+                  - docker-php-ext-install zip
+                  - export COMPOSER_ALLOW_SUPERUSER=1
+                  - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+                  - composer install --no-interaction --prefer-dist --no-progress
+                  - composer check:tests
+
+pipelines:
+
+    branches:
+        master:
+            - parallel:
+                  - step: *phpstan
+                  - step: *phpcs
+                  - step: *tests
+            - step:
+                  name: Tag release
+                  image: composer:2
+                  script:
+                      - VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
+                      - LATEST=$(git tag --sort=-version:refname | head -n1)
+                      - |
+                          if [ -z "$LATEST" ]; then
+                            echo "No existing tags found. Creating first tag: ${VERSION}"
+                          else
+                            echo "composer.json version: ${VERSION}"
+                            echo "Latest tag:           ${LATEST}"
+                            CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
+                            if [ "$CMP" = "0" ]; then
+                              echo "Version unchanged — skipping tag creation."
+                              exit 0
+                            elif [ "$CMP" = "-1" ]; then
+                              echo "------------------------------------------------------------"
+                              echo "ERROR: composer.json version (${VERSION}) is lower than latest tag (${LATEST})."
+                              echo "This looks like an accidental version downgrade."
+                              echo "------------------------------------------------------------"
+                              exit 1
+                            fi
+                            echo "Version bumped — creating tag."
+                          fi
+                      - git config user.email "pipelines@bitbucket.org"
+                      - git config user.name "Bitbucket Pipelines"
+                      - git tag "${VERSION}"
+                      - git push origin "${VERSION}"

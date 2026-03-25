@@ -1,0 +1,52 @@
+{
+	"name": "esportscz/swagger",
+	"version": "1.0.0",
+	"type": "library",
+	"authors": [
+		{
+			"name": "Michal Pospiech",
+			"email": "michal@pospiech.cz"
+		}
+	],
+	"scripts": {
+		"cache": "rm -rf temp && mkdir -m 775 temp && touch temp/.gitkeep",
+		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M",
+		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src bin",
+		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src bin",
+		"check:tests": "bash -c 'vendor/bin/tester -s tests/*Test.php tests/*/*Test.php'",
+		"check": [
+			"@check:phpstan",
+			"@check:phpcs",
+			"@check:tests"
+		]
+	},
+	"config": {
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"autoload": {
+		"psr-4": {
+			"eSportsCZ\\Swagger\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"eSportsCZ\\Swagger\\Tests\\": "tests/"
+		}
+	},
+	"require": {
+		"php": "^7.2 || ^8.0"
+	},
+	"require-dev": {
+		"nette/tester": "^2.4",
+		"orisai/coding-standard": "^3.0",
+		"phpstan/phpstan": "^1.0"
+	},
+	"extra": {
+		"branch-alias": {
+			"dev-master": "1.x-dev"
+		}
+	}
+}
