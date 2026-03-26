@@ -3,8 +3,11 @@
 namespace eSportsCZ\Swagger\Spec;
 
 use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
+use OpenApi\Annotations\OpenApi;
 use OpenApi\Generator;
+use RuntimeException;
 use Symfony\Component\Finder\Finder;
+use function count;
 
 /**
  * Adapter for swagger-php v3 (zircote/swagger-php ^3.7).
@@ -23,13 +26,12 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 	 * @param array<string> $paths Absolute paths to directories/files to scan
 	 * @param array<string> $excludePaths Paths to exclude from scanning
 	 * @param string $version OpenAPI version ('3.0' or '3.1')
-	 * @return \OpenApi\Annotations\OpenApi
-	 * @throws \RuntimeException If version is '3.1' or no annotations found
+	 * @throws RuntimeException If version is '3.1' or no annotations found
 	 */
-	public function scan(array $paths, array $excludePaths, string $version)
+	public function scan(array $paths, array $excludePaths, string $version): OpenApi
 	{
 		if ($version === '3.1') {
-			throw new \RuntimeException(
+			throw new RuntimeException(
 				'OpenAPI 3.1 requires swagger-php v4 (PHP 7.4+). '
 				. 'Install zircote/swagger-php:^4.0 or use version 3.0.'
 			);

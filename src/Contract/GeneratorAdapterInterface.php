@@ -2,6 +2,9 @@
 
 namespace eSportsCZ\Swagger\Contract;
 
+use OpenApi\Annotations\OpenApi;
+use RuntimeException;
+
 interface GeneratorAdapterInterface
 {
 
@@ -11,9 +14,8 @@ interface GeneratorAdapterInterface
 	 * @param array<string> $paths Absolute paths to directories/files to scan
 	 * @param array<string> $excludePaths Paths to exclude from scanning
 	 * @param string $version OpenAPI version ('3.0' or '3.1')
-	 * @return \OpenApi\Annotations\OpenApi
-	 * @throws \RuntimeException If no annotations/attributes found or version unsupported
+	 * @throws RuntimeException If no annotations/attributes found or version unsupported
 	 */
-	public function scan(array $paths, array $excludePaths, string $version);
+	public function scan(array $paths, array $excludePaths, string $version): OpenApi;
 
 }

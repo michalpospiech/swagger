@@ -4,6 +4,14 @@ namespace eSportsCZ\Swagger\Cache;
 
 use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
 use RuntimeException;
+use function file_get_contents;
+use function file_put_contents;
+use function is_dir;
+use function is_file;
+use function is_writable;
+use function mkdir;
+use function sprintf;
+use function unlink;
 
 class FileCacheAdapter implements CacheAdapterInterface
 {
@@ -56,7 +64,6 @@ class FileCacheAdapter implements CacheAdapterInterface
 	 *
 	 * @param string $key   Cache key
 	 * @param string $value Value to cache
-	 * @return void
 	 * @throws RuntimeException If writing fails
 	 */
 	public function set(string $key, string $value): void
@@ -73,7 +80,6 @@ class FileCacheAdapter implements CacheAdapterInterface
 	 * Delete a cached entry by key.
 	 *
 	 * @param string $key Cache key to delete
-	 * @return void
 	 */
 	public function delete(string $key): void
 	{

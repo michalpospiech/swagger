@@ -2,6 +2,15 @@
 
 namespace eSportsCZ\Swagger\Ui;
 
+use Composer\Autoload\ClassLoader;
+use ReflectionClass;
+use function class_exists;
+use function dirname;
+use function getcwd;
+use function pathinfo;
+use function strtolower;
+use const PATHINFO_EXTENSION;
+
 final class AssetLocator
 {
 
@@ -33,8 +42,8 @@ final class AssetLocator
 
 	private function resolveVendorDir(): string
 	{
-		if (class_exists(\Composer\Autoload\ClassLoader::class)) {
-			$reflection = new \ReflectionClass(\Composer\Autoload\ClassLoader::class);
+		if (class_exists(ClassLoader::class)) {
+			$reflection = new ReflectionClass(ClassLoader::class);
 			$fileName = $reflection->getFileName();
 			if ($fileName !== false) {
 				return dirname(dirname($fileName));

@@ -2,6 +2,14 @@
 
 namespace eSportsCZ\Swagger\Cache;
 
+use function filemtime;
+use function is_dir;
+use function is_file;
+use function md5;
+use function scandir;
+use function sort;
+use function substr;
+
 class CacheKeyCalculator
 {
 
@@ -52,7 +60,6 @@ class CacheKeyCalculator
 	 *
 	 * @param string        $dir   Directory to scan
 	 * @param array<string> $files Accumulated file list (passed by reference)
-	 * @return void
 	 */
 	private function collectPhpFiles(string $dir, array &$files): void
 	{

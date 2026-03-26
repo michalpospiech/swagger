@@ -18,7 +18,6 @@ interface CacheAdapterInterface
 	 *
 	 * @param string $key   Cache key (MD5 string from CacheKeyCalculator)
 	 * @param string $value Value to cache
-	 * @return void
 	 */
 	public function set(string $key, string $value): void;
 
@@ -26,7 +25,6 @@ interface CacheAdapterInterface
 	 * Delete a cached entry by key.
 	 *
 	 * @param string $key Cache key to delete
-	 * @return void
 	 */
 	public function delete(string $key): void;
 

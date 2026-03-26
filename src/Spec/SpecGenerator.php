@@ -2,11 +2,33 @@
 
 namespace eSportsCZ\Swagger\Spec;
 
+use Composer\Autoload\ClassLoader;
 use eSportsCZ\Swagger\Cache\CacheKeyCalculator;
 use eSportsCZ\Swagger\Cache\FileCacheAdapter;
 use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
 use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
 use eSportsCZ\Swagger\SwaggerConfig;
+use OpenApi\Generator;
+use ReflectionClass;
+use RuntimeException;
+use Symfony\Component\Yaml\Yaml;
+use function array_keys;
+use function array_merge;
+use function array_unique;
+use function array_values;
+use function class_exists;
+use function count;
+use function dirname;
+use function file_get_contents;
+use function getcwd;
+use function is_array;
+use function is_dir;
+use function is_file;
+use function json_decode;
+use function md5;
+use function method_exists;
+use function serialize;
+use function sys_get_temp_dir;
 
 /**
  * Main entry point for OpenAPI specification generation.
@@ -52,7 +74,7 @@ class SpecGenerator
 
 		if ($adapter !== null) {
 			$this->adapter = $adapter;
-		} elseif (method_exists(\OpenApi\Generator::class, 'setVersion')) {
+		} elseif (method_exists(Generator::class, 'setVersion')) {
 			$this->adapter = new V4GeneratorAdapter();
 		} else {
 			$this->adapter = new V3GeneratorAdapter();
@@ -81,14 +103,14 @@ class SpecGenerator
 	 * and config state (version, format, excludePaths).
 	 *
 	 * @return string JSON or YAML OpenAPI specification
-	 * @throws \RuntimeException If no scan paths are found or YAML dependency is missing
+	 * @throws RuntimeException If no scan paths are found or YAML dependency is missing
 	 */
 	public function generate(): string
 	{
 		$paths = $this->resolvePaths();
 
 		if (count($paths) === 0) {
-			throw new \RuntimeException(
+			throw new RuntimeException(
 				'No scan paths configured and auto-discovery found no paths. '
 				. 'Use SwaggerConfig::setScanPaths() to specify directories to scan.'
 			);
@@ -118,8 +140,8 @@ class SpecGenerator
 		$format = $this->config->getOutputFormat();
 
 		if ($format === 'yaml') {
-			if (!class_exists(\Symfony\Component\Yaml\Yaml::class)) {
-				throw new \RuntimeException(
+			if (!class_exists(Yaml::class)) {
+				throw new RuntimeException(
 					'YAML output requires symfony/yaml. Install it via: composer require symfony/yaml'
 				);
 			}
@@ -141,8 +163,6 @@ class SpecGenerator
 	 * Return the adapter used for scanning.
 	 *
 	 * Useful for introspection and testing (e.g. verifying auto-detection result).
-	 *
-	 * @return GeneratorAdapterInterface
 	 */
 	public function getAdapter(): GeneratorAdapterInterface
 	{
@@ -153,8 +173,6 @@ class SpecGenerator
 	 * Return the cache adapter in use, or null when caching is disabled.
 	 *
 	 * Useful for introspection and testing (e.g. verifying injected adapter).
-	 *
-	 * @return CacheAdapterInterface|null
 	 */
 	public function getCacheAdapter(): ?CacheAdapterInterface
 	{
@@ -267,8 +285,8 @@ class SpecGenerator
 	 */
 	private function resolveVendorDir(): string
 	{
-		if (class_exists(\Composer\Autoload\ClassLoader::class)) {
-			$reflection = new \ReflectionClass(\Composer\Autoload\ClassLoader::class);
+		if (class_exists(ClassLoader::class)) {
+			$reflection = new ReflectionClass(ClassLoader::class);
 			$fileName = $reflection->getFileName();
 
 			if ($fileName !== false) {

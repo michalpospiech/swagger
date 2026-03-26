@@ -3,6 +3,12 @@
 namespace eSportsCZ\Swagger\Ui;
 
 use eSportsCZ\Swagger\SwaggerConfig;
+use function array_merge;
+use function htmlspecialchars;
+use function json_encode;
+use const ENT_QUOTES;
+use const JSON_PRETTY_PRINT;
+use const JSON_UNESCAPED_SLASHES;
 
 final class UiRenderer
 {
@@ -21,7 +27,8 @@ final class UiRenderer
 		string $cssUrl,
 		string $jsUrl,
 		string $standaloneJsUrl
-	): string {
+	): string
+	{
 		$uiConfig = $this->buildUiConfig($config, $specUrl);
 		$configJson = json_encode($uiConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 		$title = htmlspecialchars($config->getTitle(), ENT_QUOTES, 'UTF-8');

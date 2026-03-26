@@ -6,6 +6,17 @@ use eSportsCZ\Swagger\Spec\SpecGenerator;
 use eSportsCZ\Swagger\SwaggerConfig;
 use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
+use RuntimeException;
+use function basename;
+use function header;
+use function is_file;
+use function parse_url;
+use function readfile;
+use function rtrim;
+use function strlen;
+use function strpos;
+use function substr;
+use const PHP_URL_PATH;
 
 /**
  * Plain-PHP HTTP entry point for Swagger UI, spec endpoints, and bundled assets.
@@ -52,7 +63,8 @@ class StandaloneHandler
 		SpecGenerator $generator,
 		UiRenderer $renderer,
 		AssetLocator $assetLocator
-	) {
+	)
+	{
 		$this->config = $config;
 		$this->generator = $generator;
 		$this->renderer = $renderer;
@@ -65,9 +77,6 @@ class StandaloneHandler
 	 * The callable receives no arguments and must return bool.
 	 * Returning false causes a 403 response before any HTML is output.
 	 * Setting to null (default) makes the UI route publicly accessible.
-	 *
-	 * @param callable $guard
-	 * @return self
 	 */
 	public function setUiGuard(callable $guard): self
 	{
@@ -83,9 +92,6 @@ class StandaloneHandler
 	 * Returning false causes a 403 response before any spec is output.
 	 * Setting to null (default) makes the spec routes publicly accessible.
 	 * This guard is independent of the UI guard (D-02).
-	 *
-	 * @param callable $guard
-	 * @return self
 	 */
 	public function setSpecGuard(callable $guard): self
 	{
@@ -99,8 +105,6 @@ class StandaloneHandler
 	 *
 	 * Reads $_SERVER['REQUEST_URI'], strips the query string, and dispatches
 	 * to the appropriate handler. Falls back to '/' when REQUEST_URI is absent.
-	 *
-	 * @return void
 	 */
 	public function handle(): void
 	{
@@ -133,8 +137,6 @@ class StandaloneHandler
 
 	/**
 	 * Serve the Swagger UI HTML page.
-	 *
-	 * @return void
 	 */
 	private function handleUi(): void
 	{
@@ -165,7 +167,6 @@ class StandaloneHandler
 	 * Serve the OpenAPI specification.
 	 *
 	 * @param string $format 'json' or 'yaml'
-	 * @return void
 	 */
 	private function handleSpec(string $format): void
 	{
@@ -177,7 +178,7 @@ class StandaloneHandler
 
 		try {
 			$spec = $this->generator->generate();
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			header('HTTP/1.1 500 Internal Server Error');
 			header('Content-Type: text/plain; charset=UTF-8');
 			echo '500 Internal Server Error: ' . $e->getMessage();
@@ -199,7 +200,6 @@ class StandaloneHandler
 	 * Serve a bundled Swagger UI static asset from vendor.
 	 *
 	 * @param string $filename Basename of the asset file (no directory component)
-	 * @return void
 	 */
 	private function handleAsset(string $filename): void
 	{
@@ -225,8 +225,6 @@ class StandaloneHandler
 
 	/**
 	 * Emit a 403 Forbidden response.
-	 *
-	 * @return void
 	 */
 	private function emit403(): void
 	{
@@ -237,8 +235,6 @@ class StandaloneHandler
 
 	/**
 	 * Emit a 404 Not Found response.
-	 *
-	 * @return void
 	 */
 	private function emit404(): void
 	{

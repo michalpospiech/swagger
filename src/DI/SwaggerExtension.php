@@ -11,7 +11,11 @@ use eSportsCZ\Swagger\Ui\UiRenderer;
 use Nette\DI\CompilerExtension;
 use Nette\Routing\Router;
 use Nette\Schema\Expect;
+use Nette\Schema\Schema;
 use Psr\SimpleCache\CacheInterface;
+use function count;
+use function key;
+use function reset;
 
 /**
  * Nette DI CompilerExtension that registers all swagger package services from a minimal NEON stanza.
@@ -19,28 +23,28 @@ use Psr\SimpleCache\CacheInterface;
 class SwaggerExtension extends CompilerExtension
 {
 
-	public function getConfigSchema(): \Nette\Schema\Schema
+	public function getConfigSchema(): Schema
 	{
 		return Expect::structure([
-			'scanPaths'            => Expect::listOf('string'),
-			'excludePaths'         => Expect::listOf('string')->default([]),
-			'title'                => Expect::string()->default('API Documentation'),
-			'version'              => Expect::string()->default('3.0'),
-			'outputFormat'         => Expect::anyOf('json', 'yaml')->default('json'),
-			'cachePath'            => Expect::string()->nullable()->default(null),
-			'cacheEnabled'         => Expect::bool()->default(true),
+			'scanPaths' => Expect::listOf('string'),
+			'excludePaths' => Expect::listOf('string')->default([]),
+			'title' => Expect::string()->default('API Documentation'),
+			'version' => Expect::string()->default('3.0'),
+			'outputFormat' => Expect::anyOf('json', 'yaml')->default('json'),
+			'cachePath' => Expect::string()->nullable()->default(null),
+			'cacheEnabled' => Expect::bool()->default(true),
 			'persistAuthorization' => Expect::bool()->default(true),
-			'tryItOut'             => Expect::bool()->default(true),
-			'docExpansion'         => Expect::anyOf('none', 'list', 'full')->default('list'),
-			'uiOptions'            => Expect::array()->default([]),
-			'routePrefix'          => Expect::string()->default('/swagger'),
+			'tryItOut' => Expect::bool()->default(true),
+			'docExpansion' => Expect::anyOf('none', 'list', 'full')->default('list'),
+			'uiOptions' => Expect::array()->default([]),
+			'routePrefix' => Expect::string()->default('/swagger'),
 		]);
 	}
 
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();
-		$config  = $this->config;
+		$config = $this->config;
 
 		// Register SwaggerConfig service with all setter calls
 		$configDef = $builder->addDefinition($this->prefix('config'))
@@ -69,7 +73,7 @@ class SwaggerExtension extends CompilerExtension
 		// Register FileCacheAdapter as default cache service (may be replaced in beforeCompile)
 		$builder->addDefinition($this->prefix('cache'))
 			->setFactory(FileCacheAdapter::class, [
-				$config->cachePath !== null ? $config->cachePath : '%tempDir%/swagger',
+				$config->cachePath ?? '%tempDir%/swagger',
 			]);
 
 		// Register remaining core services (autowired)
@@ -107,7 +111,7 @@ class SwaggerExtension extends CompilerExtension
 		if (count($routerDefs) > 0) {
 			reset($routerDefs);
 			$routerDefName = key($routerDefs);
-			$prefix        = $this->config->routePrefix;
+			$prefix = $this->config->routePrefix;
 
 			$builder->getDefinition($routerDefName)
 				->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
