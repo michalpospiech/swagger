@@ -94,7 +94,7 @@ class DefaultPresenter extends Presenter
 		$contentType = $this->assetLocator->getContentType($file);
 
 		$this->sendResponse(new CallbackResponse(
-			function (IRequest $httpRequest, IResponse $httpResponse) use ($filePath, $contentType): void {
+			static function (IRequest $httpRequest, IResponse $httpResponse) use ($filePath, $contentType): void {
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'public, max-age=86400');
 				readfile($filePath);
@@ -102,9 +102,6 @@ class DefaultPresenter extends Presenter
 		));
 	}
 
-	/**
-	 * @param string $contentType
-	 */
 	private function sendSpec(string $contentType): void
 	{
 		if ($this->specGenerator === null) {
@@ -121,7 +118,7 @@ class DefaultPresenter extends Presenter
 		$spec = $this->specGenerator->generate();
 
 		$this->sendResponse(new CallbackResponse(
-			function (IRequest $httpRequest, IResponse $httpResponse) use ($spec, $contentType): void {
+			static function (IRequest $httpRequest, IResponse $httpResponse) use ($spec, $contentType): void {
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'no-cache, must-revalidate');
 				echo $spec;
