@@ -1,3 +1,8 @@
+/tests export-ignore
+/examples export-ignore
+/.planning export-ignore
 Dockerfile export-ignore
 docker-compose.yml export-ignore
+phpstan.neon export-ignore
+phpcs.xml export-ignore
 .editorconfig export-ignore

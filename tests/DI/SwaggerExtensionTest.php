@@ -13,6 +13,9 @@ use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
 use Nette\DI\Compiler;
 use Nette\DI\ContainerLoader;
+use Nette\DI\Definitions\Statement;
+use Nette\Application\Routers\Route;
+use Nette\Application\Routers\RouteList;
 use Psr\SimpleCache\CacheInterface;
 use Tester\Assert;
 use Tester\TestCase;
@@ -242,6 +245,51 @@ services:
 		$container = $this->buildContainer($neonConfig);
 
 		Assert::count(1, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
+	}
+
+	public function testSwaggerRoutesPrependedBeforeAppRoutes(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    routePrefix: /swagger
+";
+		// Build container with a router that has an existing app route
+		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
+		$class = $loader->load(
+			function (Compiler $compiler) use ($neonConfig): void {
+				$builder = $compiler->getContainerBuilder();
+				$builder->addDefinition('router')
+					->setFactory(RouteList::class)
+					->addSetup('addRoute', ['/app/<presenter>/<action>']);
+				$compiler->addExtension('swagger', new SwaggerExtension());
+				$compiler->addConfig(\Nette\Neon\Neon::decode($neonConfig));
+			},
+			md5($neonConfig . '-router-test')
+		);
+		$container = new $class();
+
+		/** @var RouteList $router */
+		$router = $container->getByType(RouteList::class);
+		$routers = $router->getRouters();
+
+		// Swagger routes must be prepended (before the app route)
+		Assert::true(count($routers) >= 5, 'Expected at least 5 routes (4 swagger + 1 app)');
+
+		// First 4 routes should be swagger routes, last should be the app route
+		$masks = [];
+		foreach ($routers as $route) {
+			if ($route instanceof Route) {
+				$masks[] = $route->getMask();
+			}
+		}
+
+		Assert::same('/swagger', $masks[0]);
+		Assert::same('/swagger/spec.json', $masks[1]);
+		Assert::same('/swagger/spec.yaml', $masks[2]);
+		Assert::same('/swagger/assets/<file>', $masks[3]);
+		Assert::same('/app/<presenter>/<action>', $masks[4]);
 	}
 
 	public function testPresenterNotRegisteredWhenUiDisabled(): void

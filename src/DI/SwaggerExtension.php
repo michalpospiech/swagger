@@ -9,9 +9,11 @@ use eSportsCZ\Swagger\SwaggerConfig;
 use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
 use Nette\Application\IPresenterFactory;
+use Nette\Application\Routers\Route;
 use Nette\Application\UI\Presenter;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\DI\Definitions\Statement;
 use Nette\InvalidStateException;
 use Nette\Routing\Router;
 use Nette\Schema\Expect;
@@ -173,10 +175,14 @@ class SwaggerExtension extends CompilerExtension
 
 				$routerDef = $builder->getDefinition($routerDefName);
 				assert($routerDef instanceof ServiceDefinition);
-				$routerDef->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
-					->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
-					->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])
-					->addSetup('addRoute', [$prefix . '/assets/<file>', 'Swagger:default:asset']);
+				// Prepend routes so they match before application routes
+				$routeClass = class_exists(Route::class)
+					? Route::class
+					: \Nette\Routing\Route::class;
+				$routerDef->addSetup('prepend', [new Statement($routeClass, [$prefix . '/assets/<file>', 'Swagger:default:asset'])])
+					->addSetup('prepend', [new Statement($routeClass, [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])])
+					->addSetup('prepend', [new Statement($routeClass, [$prefix . '/spec.json', 'Swagger:default:specJson'])])
+					->addSetup('prepend', [new Statement($routeClass, [$prefix, 'Swagger:default:ui'])]);
 			}
 		}
 	}
