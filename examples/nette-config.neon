@@ -3,6 +3,9 @@
 # Register the extension and provide at least the scanPaths.
 # All other options use sensible defaults.
 #
+# When nette/application is installed, the DefaultPresenter is auto-registered
+# and Swagger UI is available at /swagger (configurable via routePrefix).
+#
 # Requires: composer require nette/di
 
 extensions:

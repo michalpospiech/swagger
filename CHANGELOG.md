@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 #### Nette Integration
+- `DefaultPresenter` - auto-registered Nette presenter that handles Swagger UI, spec and asset routes out of the box
+- Automatic `Swagger` module mapping in `PresenterFactory` - no manual presenter creation needed
 - Modular configuration: `openapi.enabled` and `ui.enabled` boolean options in NEON config
 - When `openapi.enabled: false` — SpecGenerator and cache services are not registered (UI-only mode)
 - When `ui.enabled: false` — UiRenderer, AssetLocator services and route wiring are skipped (generator-only mode)

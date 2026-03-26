@@ -3,6 +3,9 @@
 # Lists every available option with its default value.
 # Copy this file and remove the options you do not need to override.
 #
+# When nette/application is installed, the DefaultPresenter is auto-registered
+# and handles all Swagger routes (UI, spec, assets) automatically.
+#
 # Requires: composer require nette/di
 
 extensions:

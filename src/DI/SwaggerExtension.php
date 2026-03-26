@@ -8,6 +8,8 @@ use eSportsCZ\Swagger\Spec\SpecGenerator;
 use eSportsCZ\Swagger\SwaggerConfig;
 use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
+use Nette\Application\IPresenterFactory;
+use Nette\Application\UI\Presenter;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
 use Nette\InvalidStateException;
@@ -17,6 +19,7 @@ use Nette\Schema\Schema;
 use Psr\SimpleCache\CacheInterface;
 use stdClass;
 use function assert;
+use function class_exists;
 use function count;
 use function key;
 use function reset;
@@ -113,6 +116,12 @@ class SwaggerExtension extends CompilerExtension
 
 			$builder->addDefinition($this->prefix('uiRenderer'))
 				->setFactory(UiRenderer::class);
+
+			// Register presenter when nette/application is available
+			if (class_exists(Presenter::class)) {
+				$builder->addDefinition($this->prefix('presenter'))
+					->setFactory('eSportsCZ\Swagger\Presenter\DefaultPresenter');
+			}
 		}
 	}
 
@@ -140,9 +149,21 @@ class SwaggerExtension extends CompilerExtension
 			}
 		}
 
-		// Route wiring: only relevant when UI module is enabled.
-		// Inject routes into the host application's router if present.
+		// Presenter mapping and route wiring: only relevant when UI module is enabled.
 		if ($config->ui->enabled) {
+			// Register Swagger module mapping in PresenterFactory
+			if (class_exists(IPresenterFactory::class)) {
+				$pfDefs = $builder->findByType(IPresenterFactory::class);
+
+				if (count($pfDefs) > 0) {
+					reset($pfDefs);
+					$pfDef = $builder->getDefinition(key($pfDefs));
+					assert($pfDef instanceof ServiceDefinition);
+					$pfDef->addSetup('setMapping', [['Swagger' => 'eSportsCZ\Swagger\Presenter\*Presenter']]);
+				}
+			}
+
+			// Inject routes into the host application's router if present.
 			$routerDefs = $builder->findByType(Router::class);
 
 			if (count($routerDefs) > 0) {

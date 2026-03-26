@@ -2,7 +2,7 @@
 
 Internal Composer package for standardised OpenAPI specification generation and Swagger UI across company PHP projects. Provides a unified interface for generating OpenAPI documentation from annotations/attributes and displaying an interactive Swagger UI.
 
-The package is modular — you can use only the OpenAPI generator, only the Swagger UI, or both together.
+The package is modular - you can use only the OpenAPI generator, only the Swagger UI, or both together.
 
 ## Features
 
@@ -11,7 +11,7 @@ The package is modular — you can use only the OpenAPI generator, only the Swag
 - Bundled Swagger UI assets (offline-capable, no CDN dependency)
 - Automatic cache with filemtime-based invalidation
 - PSR-16 (SimpleCache) cache adapter support
-- Standalone plain-PHP handler — no framework required
+- Standalone plain-PHP handler - no framework required
 - Nette DI extension with NEON configuration
 - Independent access guards for UI and spec routes
 - Fully configurable Swagger UI options
@@ -22,9 +22,9 @@ The package is modular — you can use only the OpenAPI generator, only the Swag
 - Composer
 
 **Optional:**
-- `symfony/yaml` — required for YAML output format
-- `nette/di ^3.0` — required for Nette DI extension
-- `nette/application ^3.1` — required for Nette route wiring
+- `symfony/yaml` - required for YAML output format
+- `nette/di ^3.0` - required for Nette DI extension
+- `nette/application ^3.1` - required for Nette route wiring
 
 ## Installation
 
@@ -99,7 +99,7 @@ swagger:
     docExpansion: list
 
     # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
-    # Merged on top of the typed options above — uiOptions win on conflict
+    # Merged on top of the typed options above - uiOptions win on conflict
     uiOptions:
         filter: true
         deepLinking: true
@@ -110,15 +110,15 @@ swagger:
 
     # OpenAPI generation module
     openapi:
-        # Enable OpenAPI spec generation — registers SpecGenerator + cache (default: true)
+        # Enable OpenAPI spec generation - registers SpecGenerator + cache (default: true)
         enabled: true
 
     # Swagger UI module
     ui:
-        # Enable Swagger UI — registers UiRenderer, AssetLocator and routes (default: true)
+        # Enable Swagger UI - registers UiRenderer, AssetLocator and routes (default: true)
         enabled: true
 
-        # External spec URL — overrides the default /spec.json path (default: null)
+        # External spec URL - overrides the default /spec.json path (default: null)
         # Required when openapi.enabled is false and ui.enabled is true
         specUrl: null
 ```
@@ -148,7 +148,7 @@ swagger:
 Disable modules you don't need:
 
 ```neon
-# Generator only — no UI services or routes
+# Generator only - no UI services or routes
 swagger:
     scanPaths:
         - %appDir%/Api
@@ -157,7 +157,7 @@ swagger:
 ```
 
 ```neon
-# UI only — point at an external spec, no local generator
+# UI only - point at an external spec, no local generator
 swagger:
     scanPaths: []
     openapi:
@@ -166,26 +166,37 @@ swagger:
         specUrl: 'https://api.example.com/openapi.json'
 ```
 
-> **Note:** When `openapi.enabled: false` and `ui.enabled: true`, the `ui.specUrl` option is **required** — the extension throws `InvalidStateException` if it is not set.
+> **Note:** When `openapi.enabled: false` and `ui.enabled: true`, the `ui.specUrl` option is **required** - the extension throws `InvalidStateException` if it is not set.
 
 ### PSR-16 Cache Auto-Discovery
 
 When a `Psr\SimpleCache\CacheInterface` service exists in the DI container (registered by your application), `SwaggerExtension` automatically replaces the default `FileCacheAdapter` with `Psr16CacheAdapter` wrapping your PSR-16 instance.
 
-No configuration is needed — the swap happens transparently in `beforeCompile()`.
+No configuration is needed - the swap happens transparently in `beforeCompile()`.
+
+### Presenter
+
+When `nette/application` is installed, the extension automatically:
+
+1. **Registers `DefaultPresenter`** as a DI service (handles all Swagger routes)
+2. **Sets up module mapping** `Swagger` -> `eSportsCZ\Swagger\Presenter\*Presenter` in `PresenterFactory`
+
+No manual presenter creation is needed. After registering the extension and configuring `scanPaths`, Swagger UI is available at `routePrefix` (default: `/swagger`).
+
+The presenter handles 4 actions:
+
+| Action | Route | Description |
+|--------|-------|-------------|
+| `ui` | `{routePrefix}` | Renders Swagger UI HTML page |
+| `specJson` | `{routePrefix}/spec.json` | Returns OpenAPI spec as JSON |
+| `specYaml` | `{routePrefix}/spec.yaml` | Returns OpenAPI spec as YAML |
+| `asset` | `{routePrefix}/assets/<file>` | Serves bundled Swagger UI static assets |
+
+When `openapi.enabled: false` (UI-only mode with `ui.specUrl`), the spec actions redirect to the configured external URL.
 
 ### Route Wiring
 
-When `Nette\Routing\Router` is found in the DI container, the extension automatically registers routes under `routePrefix`:
-
-| Route | Action |
-|-------|--------|
-| `{routePrefix}` | `Swagger:default:ui` |
-| `{routePrefix}/spec.json` | `Swagger:default:specJson` |
-| `{routePrefix}/spec.yaml` | `Swagger:default:specYaml` |
-| `{routePrefix}/assets/<file>` | `Swagger:default:asset` |
-
-If no `Router` service is found, route wiring is silently skipped.
+When `Nette\Routing\Router` is found in the DI container, the extension automatically registers routes under `routePrefix`. If no `Router` service is found, route wiring is silently skipped.
 
 ## Standalone Usage
 
@@ -413,7 +424,7 @@ $config->setUiEnabled(false); // generator-only mode
 
 ## OpenAPI Annotations
 
-### PHP 7.x — Doctrine Annotations
+### PHP 7.x - Doctrine Annotations
 
 ```php
 <?php
@@ -433,7 +444,7 @@ class UserController
 }
 ```
 
-### PHP 8.x — Native Attributes
+### PHP 8.x - Native Attributes
 
 ```php
 <?php
@@ -523,7 +534,7 @@ Use case: Expose the spec for external tooling (Postman, code generation) withou
 
 ### MOD-02: Swagger UI Only (external spec URL)
 
-Use `UiRenderer` with an external spec URL — no local generator needed:
+Use `UiRenderer` with an external spec URL - no local generator needed:
 
 ```php
 use eSportsCZ\Swagger\Ui\AssetLocator;

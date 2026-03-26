@@ -236,6 +236,22 @@ services:
 		Assert::count(0, $container->findByType(SpecGenerator::class));
 	}
 
+	public function testPresenterRegisteredWhenUiEnabled(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::count(1, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
+	}
+
+	public function testPresenterNotRegisteredWhenUiDisabled(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-openapi-only.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::count(0, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
+	}
+
 }
 
 (new SwaggerExtensionTest)->run();
