@@ -1,6 +1,6 @@
 {
 	"name": "esportscz/swagger",
-	"version": "1.0.0",
+	"version": "0.1.0",
 	"type": "library",
 	"authors": [
 		{
@@ -37,12 +37,23 @@
 		}
 	},
 	"require": {
-		"php": "^7.2 || ^8.0"
+		"php": "^7.2 || ^8.0",
+		"doctrine/annotations": "^1.7 || ^2.0",
+		"psr/simple-cache": "^1.0",
+		"swagger-api/swagger-ui": "^5.0",
+		"zircote/swagger-php": "^3.7 || ^4.0"
 	},
 	"require-dev": {
+		"nette/application": "^3.1",
+		"nette/di": "^3.0.0 <3.2",
 		"nette/tester": "^2.4",
 		"orisai/coding-standard": "^3.0",
 		"phpstan/phpstan": "^1.0"
+	},
+	"suggest": {
+		"nette/application": "^3.1 — required for Nette route wiring (SwaggerExtension)",
+		"nette/di": "^3.0 — required for Nette DI extension (SwaggerExtension)",
+		"symfony/yaml": "Required for YAML output format (^4.4 || ^5.4 || ^6.4 || ^7.0)"
 	},
 	"extra": {
 		"branch-alias": {
