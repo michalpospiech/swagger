@@ -41,6 +41,12 @@ class SwaggerExtension extends CompilerExtension
 			'docExpansion' => Expect::anyOf('none', 'list', 'full')->default('list'),
 			'uiOptions' => Expect::array()->default([]),
 			'routePrefix' => Expect::string()->default('/swagger'),
+			'openapi' => Expect::structure([
+				'enabled' => Expect::bool()->default(true),
+			]),
+			'ui' => Expect::structure([
+				'enabled' => Expect::bool()->default(true),
+			]),
 		]);
 	}
 
@@ -60,7 +66,9 @@ class SwaggerExtension extends CompilerExtension
 			->addSetup('setDocExpansion', [$config->docExpansion])
 			->addSetup('setPersistAuthorization', [$config->persistAuthorization])
 			->addSetup('setTryItOut', [$config->tryItOut])
-			->addSetup('setUiOptions', [$config->uiOptions]);
+			->addSetup('setUiOptions', [$config->uiOptions])
+			->addSetup('setOpenApiEnabled', [$config->openapi->enabled])
+			->addSetup('setUiEnabled', [$config->ui->enabled]);
 
 		if (!empty($config->excludePaths)) {
 			$configDef->addSetup('setExcludePaths', [$config->excludePaths]);
@@ -74,58 +82,68 @@ class SwaggerExtension extends CompilerExtension
 			$configDef->addSetup('disableCache');
 		}
 
-		// Register FileCacheAdapter as default cache service (may be replaced in beforeCompile)
-		$builder->addDefinition($this->prefix('cache'))
-			->setFactory(FileCacheAdapter::class, [
-				$config->cachePath ?? '%tempDir%/swagger',
-			]);
+		if ($config->openapi->enabled) {
+			// Register FileCacheAdapter as default cache service (may be replaced in beforeCompile)
+			$builder->addDefinition($this->prefix('cache'))
+				->setFactory(FileCacheAdapter::class, [
+					$config->cachePath ?? '%tempDir%/swagger',
+				]);
 
-		// Register remaining core services (autowired)
-		$builder->addDefinition($this->prefix('specGenerator'))
-			->setFactory(SpecGenerator::class);
+			// Register SpecGenerator (autowired)
+			$builder->addDefinition($this->prefix('specGenerator'))
+				->setFactory(SpecGenerator::class);
+		}
 
-		$builder->addDefinition($this->prefix('assetLocator'))
-			->setFactory(AssetLocator::class);
+		if ($config->ui->enabled) {
+			$builder->addDefinition($this->prefix('assetLocator'))
+				->setFactory(AssetLocator::class);
 
-		$builder->addDefinition($this->prefix('uiRenderer'))
-			->setFactory(UiRenderer::class);
+			$builder->addDefinition($this->prefix('uiRenderer'))
+				->setFactory(UiRenderer::class);
+		}
 	}
 
 	public function beforeCompile(): void
 	{
 		$builder = $this->getContainerBuilder();
+		$config = $this->config;
+		assert($config instanceof stdClass);
 
-		// PSR-16 auto-discovery: if a PSR-16 CacheInterface service exists,
-		// replace the default FileCacheAdapter with Psr16CacheAdapter wrapping it.
-		// Use in-place setFactory (Pitfall 3) to avoid stale autowiring references.
-		$psrServices = $builder->findByType(CacheInterface::class);
+		// PSR-16 auto-discovery: only relevant when OpenAPI module is enabled.
+		// If a PSR-16 CacheInterface service exists, replace the default FileCacheAdapter
+		// with Psr16CacheAdapter wrapping it.
+		// Use in-place setFactory() to avoid stale autowiring references.
+		if ($config->openapi->enabled) {
+			$psrServices = $builder->findByType(CacheInterface::class);
 
-		if (count($psrServices) > 0) {
-			reset($psrServices);
-			$psrServiceName = key($psrServices);
+			if (count($psrServices) > 0) {
+				reset($psrServices);
+				$psrServiceName = key($psrServices);
 
-			$cacheDef = $builder->getDefinition($this->prefix('cache'));
-			assert($cacheDef instanceof ServiceDefinition);
-			$cacheDef->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
-				->setType(Psr16CacheAdapter::class);
+				$cacheDef = $builder->getDefinition($this->prefix('cache'));
+				assert($cacheDef instanceof ServiceDefinition);
+				$cacheDef->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
+					->setType(Psr16CacheAdapter::class);
+			}
 		}
 
-		// Route wiring: inject routes into the host application's router if present
-		$routerDefs = $builder->findByType(Router::class);
+		// Route wiring: only relevant when UI module is enabled.
+		// Inject routes into the host application's router if present.
+		if ($config->ui->enabled) {
+			$routerDefs = $builder->findByType(Router::class);
 
-		if (count($routerDefs) > 0) {
-			reset($routerDefs);
-			$routerDefName = key($routerDefs);
-			$config = $this->config;
-			assert($config instanceof stdClass);
-			$prefix = $config->routePrefix;
+			if (count($routerDefs) > 0) {
+				reset($routerDefs);
+				$routerDefName = key($routerDefs);
+				$prefix = $config->routePrefix;
 
-			$routerDef = $builder->getDefinition($routerDefName);
-			assert($routerDef instanceof ServiceDefinition);
-			$routerDef->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
-				->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
-				->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])
-				->addSetup('addRoute', [$prefix . '/assets/<file>', 'Swagger:default:asset']);
+				$routerDef = $builder->getDefinition($routerDefName);
+				assert($routerDef instanceof ServiceDefinition);
+				$routerDef->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
+					->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
+					->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])
+					->addSetup('addRoute', [$prefix . '/assets/<file>', 'Swagger:default:asset']);
+			}
 		}
 	}
 

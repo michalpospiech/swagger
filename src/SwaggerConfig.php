@@ -38,6 +38,12 @@ class SwaggerConfig
 	/** @var array<string, mixed> */
 	private $uiOptions = [];
 
+	/** @var bool */
+	private $openApiEnabled = true;
+
+	/** @var bool */
+	private $uiEnabled = true;
+
 	/**
 	 * @param array<string> $paths
 	 */
@@ -186,6 +192,30 @@ class SwaggerConfig
 	public function getUiOptions(): array
 	{
 		return $this->uiOptions;
+	}
+
+	public function setOpenApiEnabled(bool $value): self
+	{
+		$this->openApiEnabled = $value;
+
+		return $this;
+	}
+
+	public function isOpenApiEnabled(): bool
+	{
+		return $this->openApiEnabled;
+	}
+
+	public function setUiEnabled(bool $value): self
+	{
+		$this->uiEnabled = $value;
+
+		return $this;
+	}
+
+	public function isUiEnabled(): bool
+	{
+		return $this->uiEnabled;
 	}
 
 }

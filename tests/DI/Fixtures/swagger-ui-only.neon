@@ -1,0 +1,6 @@
+swagger:
+    scanPaths:
+        - /tmp/swagger-test-src
+    cacheEnabled: false
+    openapi:
+        enabled: false

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+#### Nette Integration
+- Modular configuration: `openapi.enabled` and `ui.enabled` boolean options in NEON config
+- When `openapi.enabled: false` — SpecGenerator and cache services are not registered (UI-only mode)
+- When `ui.enabled: false` — UiRenderer, AssetLocator services and route wiring are skipped (generator-only mode)
+- Both modules enabled by default for backward compatibility
+
+#### Configuration
+- `SwaggerConfig::setOpenApiEnabled()` / `isOpenApiEnabled()` — programmatic module toggle
+- `SwaggerConfig::setUiEnabled()` / `isUiEnabled()` — programmatic module toggle
+
 ---
 
 ## [0.1.0] - 2026-03-26

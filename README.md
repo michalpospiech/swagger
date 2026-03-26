@@ -255,6 +255,26 @@ $config->setUiOptions([
 ]);
 ```
 
+### `setOpenApiEnabled(bool $value): self`
+
+Enable or disable the OpenAPI generation module. When disabled, `SpecGenerator` and the cache service are not registered in Nette DI.
+
+- **Default:** `true`
+
+```php
+$config->setOpenApiEnabled(false); // UI-only mode
+```
+
+### `setUiEnabled(bool $value): self`
+
+Enable or disable the Swagger UI module. When disabled, `UiRenderer` and `AssetLocator` are not registered in Nette DI and route wiring is skipped.
+
+- **Default:** `true`
+
+```php
+$config->setUiEnabled(false); // generator-only mode
+```
+
 ## Nette Integration
 
 Requires `nette/di ^3.0` (install it with `composer require nette/di`).
@@ -295,6 +315,10 @@ swagger:
         filter: true
         deepLinking: true
     routePrefix: /swagger
+    openapi:
+        enabled: true
+    ui:
+        enabled: true
 ```
 
 ### NEON Configuration Reference
@@ -313,12 +337,35 @@ swagger:
 | `docExpansion` | `none\|list\|full` | `list` | Initial expansion state |
 | `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
 | `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
+| `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
+| `ui.enabled` | `bool` | `true` | Enable Swagger UI (UiRenderer + AssetLocator + routes) |
 
 ### PSR-16 Cache Auto-Discovery
 
 When a `Psr\SimpleCache\CacheInterface` service exists in the DI container (registered by your application), `SwaggerExtension` automatically replaces the default `FileCacheAdapter` with `Psr16CacheAdapter` wrapping your PSR-16 instance.
 
 No configuration is needed — the swap happens transparently in `beforeCompile()`.
+
+### Modular Configuration
+
+Disable modules you don't need:
+
+```neon
+# Generator only — no UI services or routes
+swagger:
+    scanPaths:
+        - %appDir%/Api
+    ui:
+        enabled: false
+```
+
+```neon
+# UI only — point at an external spec, no local generator
+swagger:
+    scanPaths: []
+    openapi:
+        enabled: false
+```
 
 ### Route Wiring
 

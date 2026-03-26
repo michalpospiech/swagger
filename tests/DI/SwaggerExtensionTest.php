@@ -126,6 +126,68 @@ services:
 		Assert::type(Psr16CacheAdapter::class, $generator->getCacheAdapter());
 	}
 
+	public function testOpenApiOnlyMode(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-openapi-only.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
+		Assert::type(SpecGenerator::class, $container->getByType(SpecGenerator::class));
+		Assert::count(0, $container->findByType(UiRenderer::class));
+		Assert::count(0, $container->findByType(AssetLocator::class));
+	}
+
+	public function testUiOnlyMode(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-ui-only.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
+		Assert::type(UiRenderer::class, $container->getByType(UiRenderer::class));
+		Assert::type(AssetLocator::class, $container->getByType(AssetLocator::class));
+		Assert::count(0, $container->findByType(SpecGenerator::class));
+	}
+
+	public function testDefaultBothEnabled(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
+		Assert::type(SpecGenerator::class, $container->getByType(SpecGenerator::class));
+		Assert::type(UiRenderer::class, $container->getByType(UiRenderer::class));
+		Assert::type(AssetLocator::class, $container->getByType(AssetLocator::class));
+	}
+
+	public function testOpenApiDisabledSkipsPsr16(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    cacheEnabled: false
+    openapi:
+        enabled: false
+services:
+    - class: eSportsCZ\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
+";
+		$fixtureFile = __DIR__ . '/Fixtures/FakePsr16Cache.php';
+		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
+		$class = $loader->load(
+			function (Compiler $compiler) use ($neonConfig, $fixtureFile): void {
+				require_once $fixtureFile;
+				$compiler->addExtension('swagger', new SwaggerExtension());
+				$compiler->addConfig(\Nette\Neon\Neon::decode($neonConfig));
+			},
+			md5($neonConfig)
+		);
+		$container = new $class();
+
+		// No crash, and no Psr16CacheAdapter service present (cache service not registered when openapi disabled)
+		Assert::count(0, $container->findByType(Psr16CacheAdapter::class));
+		Assert::count(0, $container->findByType(SpecGenerator::class));
+	}
+
 }
 
 (new SwaggerExtensionTest)->run();
