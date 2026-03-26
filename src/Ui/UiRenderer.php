@@ -1,0 +1,76 @@
+<?php declare(strict_types = 1);
+
+namespace eSportsCZ\Swagger\Ui;
+
+use eSportsCZ\Swagger\SwaggerConfig;
+
+final class UiRenderer
+{
+
+	/** @var AssetLocator */
+	private $assetLocator;
+
+	public function __construct(AssetLocator $assetLocator)
+	{
+		$this->assetLocator = $assetLocator;
+	}
+
+	public function render(
+		SwaggerConfig $config,
+		string $specUrl,
+		string $cssUrl,
+		string $jsUrl,
+		string $standaloneJsUrl
+	): string {
+		$uiConfig = $this->buildUiConfig($config, $specUrl);
+		$configJson = json_encode($uiConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+		$title = htmlspecialchars($config->getTitle(), ENT_QUOTES, 'UTF-8');
+
+		return <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>{$title}</title>
+    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="{$jsUrl}" charset="UTF-8"></script>
+    <script src="{$standaloneJsUrl}" charset="UTF-8"></script>
+    <script>
+      window.ui = SwaggerUIBundle(Object.assign({
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        plugins: [
+          SwaggerUIBundle.plugins.DownloadUrl
+        ],
+        layout: "StandaloneLayout"
+      }, {$configJson}));
+    </script>
+  </body>
+</html>
+HTML;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function buildUiConfig(SwaggerConfig $config, string $specUrl): array
+	{
+		$base = [
+			'url' => $specUrl,
+			'dom_id' => '#swagger-ui',
+			'persistAuthorization' => $config->isPersistAuthorization(),
+			'tryItOutEnabled' => $config->isTryItOutEnabled(),
+			'docExpansion' => $config->getDocExpansion(),
+			'deepLinking' => true,
+		];
+
+		// D-09: uiOptions override typed setters; array_merge so uiOptions win
+		return array_merge($base, $config->getUiOptions());
+	}
+
+}

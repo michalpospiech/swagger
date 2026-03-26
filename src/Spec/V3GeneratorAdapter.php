@@ -1,0 +1,52 @@
+<?php declare(strict_types = 1);
+
+namespace eSportsCZ\Swagger\Spec;
+
+use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
+use OpenApi\Generator;
+use Symfony\Component\Finder\Finder;
+
+/**
+ * Adapter for swagger-php v3 (zircote/swagger-php ^3.7).
+ *
+ * @implements GeneratorAdapterInterface
+ */
+class V3GeneratorAdapter implements GeneratorAdapterInterface
+{
+
+	/**
+	 * Scan source paths and generate an OpenAPI specification object using swagger-php v3.
+	 *
+	 * swagger-php v3 only supports OpenAPI 3.0. If version '3.1' is requested,
+	 * a RuntimeException is thrown — use V4GeneratorAdapter for OpenAPI 3.1 support.
+	 *
+	 * @param array<string> $paths Absolute paths to directories/files to scan
+	 * @param array<string> $excludePaths Paths to exclude from scanning
+	 * @param string $version OpenAPI version ('3.0' or '3.1')
+	 * @return \OpenApi\Annotations\OpenApi
+	 * @throws \RuntimeException If version is '3.1' or no annotations found
+	 */
+	public function scan(array $paths, array $excludePaths, string $version)
+	{
+		if ($version === '3.1') {
+			throw new \RuntimeException(
+				'OpenAPI 3.1 requires swagger-php v4 (PHP 7.4+). '
+				. 'Install zircote/swagger-php:^4.0 or use version 3.0.'
+			);
+		}
+
+		if (count($excludePaths) === 0) {
+			return Generator::scan($paths);
+		}
+
+		$finder = new Finder();
+		$finder->files()->name('*.php')->in($paths);
+
+		foreach ($excludePaths as $excludePath) {
+			$finder->exclude($excludePath);
+		}
+
+		return Generator::scan($finder);
+	}
+
+}

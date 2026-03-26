@@ -6,5 +6,70 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
----
+### Added
 
+#### OpenAPI Generation
+- OpenAPI 3.0 specification generation from PHP doctrine annotations (PHP 7.2+)
+- OpenAPI specification generation from PHP 8.x native attributes
+- Optional OpenAPI 3.1 support (via swagger-php v4)
+- JSON and YAML output formats (YAML requires `symfony/yaml`)
+- Explicit scan path configuration via `SwaggerConfig::setScanPaths()`
+- Configurable exclude paths via `SwaggerConfig::setExcludePaths()`
+- Auto-discovery of annotated classes from PSR-4 autoload paths in `composer.json`
+- Explicit paths and auto-discovered paths are merged and deduplicated
+- Automatic version detection: selects V3 or V4 adapter based on installed swagger-php version
+- `GeneratorAdapterInterface` for custom adapter injection and testing
+
+#### Cache
+- File-based cache for generated specifications (`FileCacheAdapter`)
+- Cache keys derived from file modification times (`filemtime`) and config hash
+- Automatic cache invalidation when source files or configuration change
+- Configurable cache directory via `SwaggerConfig::setCachePath()`
+- PSR-16 (SimpleCache) adapter bridge via `Psr16CacheAdapter`
+- `CacheAdapterInterface` for custom cache adapter injection
+- Option to disable caching entirely via `SwaggerConfig::disableCache()`
+
+#### Swagger UI
+- Bundled Swagger UI assets via `swagger-api/swagger-ui` Composer package (offline, no CDN dependency)
+- `UiRenderer` renders full Swagger UI HTML page with configurable options
+- `AssetLocator` resolves bundled asset paths and content types from vendor directory
+- Configurable page title via `SwaggerConfig::setTitle()`
+- `persistAuthorization` defaults to `true` — auth tokens survive page reloads
+- `tryItOutEnabled` defaults to `true` — live testing on by default
+- Configurable `docExpansion` (`none` / `list` / `full`) via `SwaggerConfig::setDocExpansion()`
+- Full `SwaggerUIBundle` option passthrough via `SwaggerConfig::setUiOptions()`
+- `uiOptions` values override typed setters (highest priority)
+- Static asset proxy routes bundled JS, CSS, and PNG files from vendor
+
+#### Standalone Handler
+- `StandaloneHandler` — plain-PHP HTTP handler, no framework required
+- Automatic routing: UI (`/`, `/index`), spec (`/spec.json`, `/spec.yaml`), assets (`/assets/*`), 404 fallback
+- Independent access guards for UI and spec routes (`setUiGuard()`, `setSpecGuard()`)
+- Guards are closures returning `bool`; `false` triggers 403 Forbidden
+- Public by default — explicit opt-in for protection
+- Asset filenames sanitised with `basename()` to prevent directory traversal
+- Spec routes served with `Cache-Control: no-cache, must-revalidate`
+- Asset routes served with `Cache-Control: public, max-age=86400`
+
+#### Nette Integration
+- `SwaggerExtension` — Nette DI `CompilerExtension` for NEON configuration
+- Automatic service registration: `SwaggerConfig`, `SpecGenerator`, `AssetLocator`, `UiRenderer`
+- Full NEON schema with validation: `scanPaths`, `excludePaths`, `title`, `version`, `outputFormat`, `cachePath`, `cacheEnabled`, `persistAuthorization`, `tryItOut`, `docExpansion`, `uiOptions`, `routePrefix`
+- PSR-16 cache auto-discovery: automatically replaces `FileCacheAdapter` with `Psr16CacheAdapter` when a `Psr\SimpleCache\CacheInterface` service is found in the container
+- Route wiring via `Nette\Routing\Router` — automatically registers spec and asset routes under configurable `routePrefix` (default: `/swagger`)
+- Route wiring silently skipped when no Router service is found in container
+
+#### Quality
+- PHP `^7.2 || ^8.0` compatibility throughout the package source
+- No native PHP attributes in package source — PHP 7.2 compatible code only
+- PHPStan level 8 with `phpVersion: 70200`
+- orisai/coding-standard compliance
+- nette/tester test suite
+- Integration tests with real `SpecGenerator` instances against fixture directories
+
+### Module Independence
+- OpenAPI generator usable without Swagger UI (MOD-01)
+- Swagger UI usable with an external spec URL without running the local generator (MOD-02)
+- Generator + UI combinable without `StandaloneHandler` (MOD-03)
+
+---

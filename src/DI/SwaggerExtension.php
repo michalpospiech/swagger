@@ -1,0 +1,120 @@
+<?php declare(strict_types = 1);
+
+namespace eSportsCZ\Swagger\DI;
+
+use eSportsCZ\Swagger\Cache\FileCacheAdapter;
+use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
+use eSportsCZ\Swagger\Spec\SpecGenerator;
+use eSportsCZ\Swagger\SwaggerConfig;
+use eSportsCZ\Swagger\Ui\AssetLocator;
+use eSportsCZ\Swagger\Ui\UiRenderer;
+use Nette\DI\CompilerExtension;
+use Nette\Routing\Router;
+use Nette\Schema\Expect;
+use Psr\SimpleCache\CacheInterface;
+
+/**
+ * Nette DI CompilerExtension that registers all swagger package services from a minimal NEON stanza.
+ */
+class SwaggerExtension extends CompilerExtension
+{
+
+	public function getConfigSchema(): \Nette\Schema\Schema
+	{
+		return Expect::structure([
+			'scanPaths'            => Expect::listOf('string'),
+			'excludePaths'         => Expect::listOf('string')->default([]),
+			'title'                => Expect::string()->default('API Documentation'),
+			'version'              => Expect::string()->default('3.0'),
+			'outputFormat'         => Expect::anyOf('json', 'yaml')->default('json'),
+			'cachePath'            => Expect::string()->nullable()->default(null),
+			'cacheEnabled'         => Expect::bool()->default(true),
+			'persistAuthorization' => Expect::bool()->default(true),
+			'tryItOut'             => Expect::bool()->default(true),
+			'docExpansion'         => Expect::anyOf('none', 'list', 'full')->default('list'),
+			'uiOptions'            => Expect::array()->default([]),
+			'routePrefix'          => Expect::string()->default('/swagger'),
+		]);
+	}
+
+	public function loadConfiguration(): void
+	{
+		$builder = $this->getContainerBuilder();
+		$config  = $this->config;
+
+		// Register SwaggerConfig service with all setter calls
+		$configDef = $builder->addDefinition($this->prefix('config'))
+			->setFactory(SwaggerConfig::class)
+			->addSetup('setScanPaths', [$config->scanPaths])
+			->addSetup('setTitle', [$config->title])
+			->addSetup('setVersion', [$config->version])
+			->addSetup('setOutputFormat', [$config->outputFormat])
+			->addSetup('setDocExpansion', [$config->docExpansion])
+			->addSetup('setPersistAuthorization', [$config->persistAuthorization])
+			->addSetup('setTryItOut', [$config->tryItOut])
+			->addSetup('setUiOptions', [$config->uiOptions]);
+
+		if (!empty($config->excludePaths)) {
+			$configDef->addSetup('setExcludePaths', [$config->excludePaths]);
+		}
+
+		if ($config->cachePath !== null) {
+			$configDef->addSetup('setCachePath', [$config->cachePath]);
+		}
+
+		if (!$config->cacheEnabled) {
+			$configDef->addSetup('disableCache');
+		}
+
+		// Register FileCacheAdapter as default cache service (may be replaced in beforeCompile)
+		$builder->addDefinition($this->prefix('cache'))
+			->setFactory(FileCacheAdapter::class, [
+				$config->cachePath !== null ? $config->cachePath : '%tempDir%/swagger',
+			]);
+
+		// Register remaining core services (autowired)
+		$builder->addDefinition($this->prefix('specGenerator'))
+			->setFactory(SpecGenerator::class);
+
+		$builder->addDefinition($this->prefix('assetLocator'))
+			->setFactory(AssetLocator::class);
+
+		$builder->addDefinition($this->prefix('uiRenderer'))
+			->setFactory(UiRenderer::class);
+	}
+
+	public function beforeCompile(): void
+	{
+		$builder = $this->getContainerBuilder();
+
+		// PSR-16 auto-discovery: if a PSR-16 CacheInterface service exists,
+		// replace the default FileCacheAdapter with Psr16CacheAdapter wrapping it.
+		// Use in-place setFactory (Pitfall 3) to avoid stale autowiring references.
+		$psrServices = $builder->findByType(CacheInterface::class);
+
+		if (count($psrServices) > 0) {
+			reset($psrServices);
+			$psrServiceName = key($psrServices);
+
+			$builder->getDefinition($this->prefix('cache'))
+				->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
+				->setType(Psr16CacheAdapter::class);
+		}
+
+		// Route wiring: inject routes into the host application's router if present
+		$routerDefs = $builder->findByType(Router::class);
+
+		if (count($routerDefs) > 0) {
+			reset($routerDefs);
+			$routerDefName = key($routerDefs);
+			$prefix        = $this->config->routePrefix;
+
+			$builder->getDefinition($routerDefName)
+				->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
+				->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
+				->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])
+				->addSetup('addRoute', [$prefix . '/assets/<file>', 'Swagger:default:asset']);
+		}
+	}
+
+}
