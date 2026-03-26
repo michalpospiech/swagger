@@ -1,4 +1,4 @@
-# Bitbucket Pipelines - esportscz/deploy
+# Bitbucket Pipelines - esportscz/swagger
 #
 # Push to master:
 #   1. PHPStan + Coding Standard + Tests in parallel
@@ -11,13 +11,10 @@
 #   Generate an SSH key pair and add the public key as an Access Key with write permission.
 #   This is needed for the "Tag release" step to push the tag to the remote.
 #
-# PHP version: pinned to 7.2 - the minimum supported version of this package.
-# Testing on the lowest supported version is the strictest backwards-compatibility check.
-# PHPStan (phpstan.neon) separately targets PHP 8.4 to cover the upper end statically.
-#
 # Image strategy:
-#   php:7.2-cli     - PHP quality steps (PHPStan, PHPCS, Tests)
-#   composer:2      - git-dependent steps (version check, tag release); includes php + git + curl
+#   php:7.2-cli     - Tests (minimum supported version)
+#   php:8.2-cli     - PHPStan + Coding Standard (tools require PHP 7.4+)
+#   composer:2      - Tag release (needs git + curl)
 
 image: php:7.2-cli
 
@@ -28,10 +25,10 @@ definitions:
     steps:
         - step: &phpstan
               name: PHPStan
+              image: php:8.2-cli
               caches:
                   - composer
               script:
-                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
                   - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
@@ -42,10 +39,10 @@ definitions:
 
         - step: &phpcs
               name: Coding Standard
+              image: php:8.2-cli
               caches:
                   - composer
               script:
-                  - sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list && sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-valid-until
                   - apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev
                   - docker-php-ext-install zip
                   - export COMPOSER_ALLOW_SUPERUSER=1
