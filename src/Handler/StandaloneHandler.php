@@ -147,7 +147,7 @@ class StandaloneHandler
 			return;
 		}
 
-		$specUrl = '/spec.json';
+		$specUrl = $this->config->getSpecUrl() ?? '/spec.json';
 		$cssUrl = '/assets/swagger-ui.css';
 		$jsUrl = '/assets/swagger-ui-bundle.js';
 		$standaloneJsUrl = '/assets/swagger-ui-standalone-preset.js';

@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Both modules enabled by default for backward compatibility
 
 #### Configuration
+- `ui.specUrl` option — external OpenAPI spec URL for UI-only mode (overrides default `/spec.json`)
+- `SwaggerConfig::setSpecUrl()` / `getSpecUrl()` — programmatic spec URL override
+- NEON `ui.specUrl` option in `SwaggerExtension` schema
+- Validation: throws `InvalidStateException` when `openapi.enabled: false` and `ui.enabled: true` but `ui.specUrl` is not set
 - `SwaggerConfig::setOpenApiEnabled()` / `isOpenApiEnabled()` — programmatic module toggle
 - `SwaggerConfig::setUiEnabled()` / `isUiEnabled()` — programmatic module toggle
 

@@ -44,6 +44,9 @@ class SwaggerConfig
 	/** @var bool */
 	private $uiEnabled = true;
 
+	/** @var string|null */
+	private $specUrl = null;
+
 	/**
 	 * @param array<string> $paths
 	 */
@@ -216,6 +219,18 @@ class SwaggerConfig
 	public function isUiEnabled(): bool
 	{
 		return $this->uiEnabled;
+	}
+
+	public function setSpecUrl(?string $url): self
+	{
+		$this->specUrl = $url;
+
+		return $this;
+	}
+
+	public function getSpecUrl(): ?string
+	{
+		return $this->specUrl;
 	}
 
 }

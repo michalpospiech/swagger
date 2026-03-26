@@ -10,6 +10,7 @@ use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\InvalidStateException;
 use Nette\Routing\Router;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
@@ -46,6 +47,7 @@ class SwaggerExtension extends CompilerExtension
 			]),
 			'ui' => Expect::structure([
 				'enabled' => Expect::bool()->default(true),
+				'specUrl' => Expect::string()->nullable()->default(null),
 			]),
 		]);
 	}
@@ -55,6 +57,13 @@ class SwaggerExtension extends CompilerExtension
 		$builder = $this->getContainerBuilder();
 		$config = $this->config;
 		assert($config instanceof stdClass);
+
+		if (!$config->openapi->enabled && $config->ui->enabled && $config->ui->specUrl === null) {
+			throw new InvalidStateException(
+				'swagger.ui.specUrl must be set when openapi.enabled is false and ui.enabled is true. '
+				. 'The UI needs a spec URL to display.'
+			);
+		}
 
 		// Register SwaggerConfig service with all setter calls
 		$configDef = $builder->addDefinition($this->prefix('config'))
@@ -76,6 +85,10 @@ class SwaggerExtension extends CompilerExtension
 
 		if ($config->cachePath !== null) {
 			$configDef->addSetup('setCachePath', [$config->cachePath]);
+		}
+
+		if ($config->ui->specUrl !== null) {
+			$configDef->addSetup('setSpecUrl', [$config->ui->specUrl]);
 		}
 
 		if (!$config->cacheEnabled) {

@@ -4,3 +4,5 @@ swagger:
     cacheEnabled: false
     openapi:
         enabled: false
+    ui:
+        specUrl: 'https://external.example.com/openapi.json'

@@ -38,28 +38,154 @@ For YAML output support:
 composer require symfony/yaml
 ```
 
-## Quick Start
+## Nette Integration
 
-```php
-<?php
-require __DIR__ . '/vendor/autoload.php';
+Requires `nette/di ^3.0` (install it with `composer require nette/di`).
 
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
-use eSportsCZ\Swagger\Handler\StandaloneHandler;
+### Minimal Configuration
 
-$config = (new SwaggerConfig())
-    ->setScanPaths([__DIR__ . '/src/Api'])
-    ->setTitle('My API');
+```neon
+extensions:
+    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
 
-$generator  = new SpecGenerator($config);
-$locator    = new AssetLocator();
-$renderer   = new UiRenderer($locator);
-$handler    = new StandaloneHandler($config, $generator, $renderer, $locator);
-$handler->handle();
+swagger:
+    # Directories to scan for OpenAPI annotations / PHP 8 attributes (required, no default)
+    scanPaths:
+        - %appDir%/Api
 ```
+
+### Full NEON Configuration
+
+```neon
+extensions:
+    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+
+swagger:
+    # Directories to scan for OpenAPI annotations / PHP 8 attributes (required, no default)
+    scanPaths:
+        - %appDir%/Api
+        - %appDir%/Controllers
+
+    # Directories to exclude from scanning (default: [])
+    excludePaths:
+        - %appDir%/Api/Internal
+
+    # Page title shown in Swagger UI header and browser tab (default: 'API Documentation')
+    title: My Application API
+
+    # OpenAPI specification version: '3.0' or '3.1' (default: '3.0')
+    # OpenAPI 3.1 requires swagger-php v4
+    version: '3.0'
+
+    # Output format for the spec endpoint: 'json' or 'yaml' (default: 'json')
+    # YAML requires: composer require symfony/yaml
+    outputFormat: json
+
+    # Directory for the file-based spec cache (default: %tempDir%/swagger)
+    cachePath: %tempDir%/swagger
+
+    # Enable or disable caching (default: true)
+    # When a PSR-16 CacheInterface service is registered in the container,
+    # FileCacheAdapter is automatically replaced with Psr16CacheAdapter
+    cacheEnabled: true
+
+    # Persist Swagger UI auth tokens across page reloads (default: true)
+    persistAuthorization: true
+
+    # Enable the "Try it out" button in Swagger UI by default (default: true)
+    tryItOut: true
+
+    # Initial expansion state of operations and tags: 'none' | 'list' | 'full' (default: 'list')
+    docExpansion: list
+
+    # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
+    # Merged on top of the typed options above — uiOptions win on conflict
+    uiOptions:
+        filter: true
+        deepLinking: true
+
+    # Route prefix for Nette router wiring (default: '/swagger')
+    # Registers: {prefix}, {prefix}/spec.json, {prefix}/spec.yaml, {prefix}/assets/<file>
+    routePrefix: /swagger
+
+    # OpenAPI generation module
+    openapi:
+        # Enable OpenAPI spec generation — registers SpecGenerator + cache (default: true)
+        enabled: true
+
+    # Swagger UI module
+    ui:
+        # Enable Swagger UI — registers UiRenderer, AssetLocator and routes (default: true)
+        enabled: true
+
+        # External spec URL — overrides the default /spec.json path (default: null)
+        # Required when openapi.enabled is false and ui.enabled is true
+        specUrl: null
+```
+
+### NEON Configuration Reference
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `scanPaths` | `string[]` | **required** | Directories to scan for annotations |
+| `excludePaths` | `string[]` | `[]` | Directories to exclude |
+| `title` | `string` | `'API Documentation'` | Page title |
+| `version` | `string` | `'3.0'` | OpenAPI version |
+| `outputFormat` | `json\|yaml` | `json` | Output format |
+| `cachePath` | `string\|null` | `null` | Cache directory path |
+| `cacheEnabled` | `bool` | `true` | Enable/disable caching |
+| `persistAuthorization` | `bool` | `true` | Persist auth tokens |
+| `tryItOut` | `bool` | `true` | Enable Try It Out |
+| `docExpansion` | `none\|list\|full` | `list` | Initial expansion state |
+| `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
+| `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
+| `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
+| `ui.enabled` | `bool` | `true` | Enable Swagger UI (UiRenderer + AssetLocator + routes) |
+| `ui.specUrl` | `string\|null` | `null` | External spec URL for UI (overrides `/spec.json`) |
+
+### Modular Configuration
+
+Disable modules you don't need:
+
+```neon
+# Generator only — no UI services or routes
+swagger:
+    scanPaths:
+        - %appDir%/Api
+    ui:
+        enabled: false
+```
+
+```neon
+# UI only — point at an external spec, no local generator
+swagger:
+    scanPaths: []
+    openapi:
+        enabled: false
+    ui:
+        specUrl: 'https://api.example.com/openapi.json'
+```
+
+> **Note:** When `openapi.enabled: false` and `ui.enabled: true`, the `ui.specUrl` option is **required** — the extension throws `InvalidStateException` if it is not set.
+
+### PSR-16 Cache Auto-Discovery
+
+When a `Psr\SimpleCache\CacheInterface` service exists in the DI container (registered by your application), `SwaggerExtension` automatically replaces the default `FileCacheAdapter` with `Psr16CacheAdapter` wrapping your PSR-16 instance.
+
+No configuration is needed — the swap happens transparently in `beforeCompile()`.
+
+### Route Wiring
+
+When `Nette\Routing\Router` is found in the DI container, the extension automatically registers routes under `routePrefix`:
+
+| Route | Action |
+|-------|--------|
+| `{routePrefix}` | `Swagger:default:ui` |
+| `{routePrefix}/spec.json` | `Swagger:default:specJson` |
+| `{routePrefix}/spec.yaml` | `Swagger:default:specYaml` |
+| `{routePrefix}/assets/<file>` | `Swagger:default:asset` |
+
+If no `Router` service is found, route wiring is silently skipped.
 
 ## Standalone Usage
 
@@ -255,6 +381,16 @@ $config->setUiOptions([
 ]);
 ```
 
+### `setSpecUrl(?string $url): self`
+
+Set a custom spec URL for Swagger UI. When set, the UI loads the OpenAPI specification from this URL instead of the default `/spec.json`. Required for UI-only mode (`openapi.enabled: false`).
+
+- **Default:** `null` (uses `/spec.json`)
+
+```php
+$config->setSpecUrl('https://api.example.com/openapi.json');
+```
+
 ### `setOpenApiEnabled(bool $value): self`
 
 Enable or disable the OpenAPI generation module. When disabled, `SpecGenerator` and the cache service are not registered in Nette DI.
@@ -274,111 +410,6 @@ Enable or disable the Swagger UI module. When disabled, `UiRenderer` and `AssetL
 ```php
 $config->setUiEnabled(false); // generator-only mode
 ```
-
-## Nette Integration
-
-Requires `nette/di ^3.0` (install it with `composer require nette/di`).
-
-Register the extension in your `config.neon`:
-
-```neon
-extensions:
-    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
-
-swagger:
-    scanPaths:
-        - %appDir%/Api
-    title: My API
-```
-
-### Full NEON Configuration
-
-```neon
-extensions:
-    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
-
-swagger:
-    scanPaths:
-        - %appDir%/Api
-        - %appDir%/Controllers
-    excludePaths:
-        - %appDir%/Api/Internal
-    title: My Application API
-    version: '3.0'
-    outputFormat: json
-    cachePath: %tempDir%/swagger
-    cacheEnabled: true
-    persistAuthorization: true
-    tryItOut: true
-    docExpansion: list
-    uiOptions:
-        filter: true
-        deepLinking: true
-    routePrefix: /swagger
-    openapi:
-        enabled: true
-    ui:
-        enabled: true
-```
-
-### NEON Configuration Reference
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `scanPaths` | `string[]` | required | Directories to scan for annotations |
-| `excludePaths` | `string[]` | `[]` | Directories to exclude |
-| `title` | `string` | `'API Documentation'` | Page title |
-| `version` | `string` | `'3.0'` | OpenAPI version |
-| `outputFormat` | `json\|yaml` | `json` | Output format |
-| `cachePath` | `string\|null` | `null` | Cache directory path |
-| `cacheEnabled` | `bool` | `true` | Enable/disable caching |
-| `persistAuthorization` | `bool` | `true` | Persist auth tokens |
-| `tryItOut` | `bool` | `true` | Enable Try It Out |
-| `docExpansion` | `none\|list\|full` | `list` | Initial expansion state |
-| `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
-| `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
-| `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
-| `ui.enabled` | `bool` | `true` | Enable Swagger UI (UiRenderer + AssetLocator + routes) |
-
-### PSR-16 Cache Auto-Discovery
-
-When a `Psr\SimpleCache\CacheInterface` service exists in the DI container (registered by your application), `SwaggerExtension` automatically replaces the default `FileCacheAdapter` with `Psr16CacheAdapter` wrapping your PSR-16 instance.
-
-No configuration is needed — the swap happens transparently in `beforeCompile()`.
-
-### Modular Configuration
-
-Disable modules you don't need:
-
-```neon
-# Generator only — no UI services or routes
-swagger:
-    scanPaths:
-        - %appDir%/Api
-    ui:
-        enabled: false
-```
-
-```neon
-# UI only — point at an external spec, no local generator
-swagger:
-    scanPaths: []
-    openapi:
-        enabled: false
-```
-
-### Route Wiring
-
-When `Nette\Routing\Router` is found in the DI container, the extension automatically registers routes under `routePrefix`:
-
-| Route | Action |
-|-------|--------|
-| `{routePrefix}` | `Swagger:default:ui` |
-| `{routePrefix}/spec.json` | `Swagger:default:specJson` |
-| `{routePrefix}/spec.yaml` | `Swagger:default:specYaml` |
-| `{routePrefix}/assets/<file>` | `Swagger:default:asset` |
-
-If no `Router` service is found, route wiring is silently skipped.
 
 ## OpenAPI Annotations
 
@@ -421,38 +452,6 @@ class UserController
 ```
 
 Full annotation reference: [zircote/swagger-php documentation](https://zircote.github.io/swagger-php/)
-
-## Access Guards
-
-### Standalone
-
-Guards are closures that receive no arguments and return `bool`. They are set independently on the handler:
-
-```php
-$handler->setUiGuard(function () {
-    // Check HTTP Basic Auth
-    return ($_SERVER['PHP_AUTH_USER'] ?? '') === 'admin'
-        && ($_SERVER['PHP_AUTH_PW'] ?? '') === 'secret';
-});
-
-$handler->setSpecGuard(function () {
-    // Only allow requests with a specific header
-    return ($_SERVER['HTTP_X_API_KEY'] ?? '') === getenv('SWAGGER_API_KEY');
-});
-```
-
-Both guards are independent. You can protect only the UI while keeping the spec public (useful when API clients need to download the spec).
-
-### Guard Return Values
-
-| Return value | Result |
-|-------------|--------|
-| `true` | Access granted — response is served |
-| `false` | Access denied — 403 Forbidden response |
-
-### No Guard (default)
-
-Omitting `setUiGuard()` or `setSpecGuard()` leaves the route publicly accessible. This is intentional — opt-in protection rather than accidental lockout.
 
 ## Cache
 

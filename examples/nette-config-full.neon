@@ -14,11 +14,11 @@ swagger:
         - %appDir%/Api
         - %appDir%/Controllers
 
-    # Directories to exclude from scanning (optional)
+    # Directories to exclude from scanning (default: [])
     excludePaths:
         - %appDir%/Api/Internal
 
-    # Page title shown in Swagger UI (default: 'API Documentation')
+    # Page title shown in Swagger UI header and browser tab (default: 'API Documentation')
     title: My Application API
 
     # OpenAPI specification version: '3.0' or '3.1' (default: '3.0')
@@ -29,7 +29,7 @@ swagger:
     # YAML requires: composer require symfony/yaml
     outputFormat: json
 
-    # Directory for the file-based cache (default: %tempDir%/swagger)
+    # Directory for the file-based spec cache (default: %tempDir%/swagger)
     cachePath: %tempDir%/swagger
 
     # Enable or disable caching (default: true)
@@ -43,15 +43,29 @@ swagger:
     # Enable the "Try it out" button in Swagger UI by default (default: true)
     tryItOut: true
 
-    # Initial expansion state: 'none' | 'list' | 'full' (default: 'list')
+    # Initial expansion state of operations and tags: 'none' | 'list' | 'full' (default: 'list')
     docExpansion: list
 
-    # Arbitrary SwaggerUIBundle options (key-value pairs)
-    # These are merged on top of the typed options above; uiOptions win on conflict.
+    # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
+    # Merged on top of the typed options above — uiOptions win on conflict.
     uiOptions:
         filter: true
         deepLinking: true
 
-    # Route prefix used when wiring Nette routes (default: '/swagger')
-    # Routes registered: /swagger, /swagger/spec.json, /swagger/spec.yaml, /swagger/assets/<file>
+    # Route prefix for Nette router wiring (default: '/swagger')
+    # Registers: {prefix}, {prefix}/spec.json, {prefix}/spec.yaml, {prefix}/assets/<file>
     routePrefix: /swagger
+
+    # OpenAPI generation module
+    openapi:
+        # Enable OpenAPI spec generation — registers SpecGenerator + cache (default: true)
+        enabled: true
+
+    # Swagger UI module
+    ui:
+        # Enable Swagger UI — registers UiRenderer, AssetLocator and routes (default: true)
+        enabled: true
+
+        # External spec URL — overrides the default /spec.json path (default: null)
+        # Required when openapi.enabled is false and ui.enabled is true
+        specUrl: null

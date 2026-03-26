@@ -159,6 +159,52 @@ services:
 		Assert::type(AssetLocator::class, $container->getByType(AssetLocator::class));
 	}
 
+	public function testSpecUrlAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    ui:
+        specUrl: 'https://api.example.com/openapi.json'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('https://api.example.com/openapi.json', $config->getSpecUrl());
+	}
+
+	public function testUiOnlyWithoutSpecUrlThrows(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    openapi:
+        enabled: false
+    ui:
+        enabled: true
+";
+		Assert::exception(function () use ($neonConfig): void {
+			$this->buildContainer($neonConfig);
+		}, \Nette\InvalidStateException::class, 'swagger.ui.specUrl must be set when openapi.enabled is false and ui.enabled is true.%a%');
+	}
+
+	public function testSpecUrlNullByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::null($config->getSpecUrl());
+	}
+
 	public function testOpenApiDisabledSkipsPsr16(): void
 	{
 		$neonConfig = "
@@ -168,6 +214,8 @@ swagger:
     cacheEnabled: false
     openapi:
         enabled: false
+    ui:
+        specUrl: 'https://external.example.com/openapi.json'
 services:
     - class: eSportsCZ\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
 ";
