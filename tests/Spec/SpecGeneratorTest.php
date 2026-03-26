@@ -48,7 +48,7 @@ class SpecGeneratorTest extends TestCase
 			 * @param string $version
 			 * @return \OpenApi\Annotations\OpenApi
 			 */
-			public function scan(array $paths, array $excludePaths, string $version)
+			public function scan(array $paths, array $excludePaths, string $version): OpenApi\Annotations\OpenApi
 			{
 				$gen = new \OpenApi\Generator();
 
