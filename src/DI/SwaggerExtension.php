@@ -14,6 +14,8 @@ use Nette\Routing\Router;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
 use Psr\SimpleCache\CacheInterface;
+use stdClass;
+use function assert;
 use function count;
 use function key;
 use function reset;
@@ -45,8 +47,8 @@ class SwaggerExtension extends CompilerExtension
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();
-		/** @var \stdClass $config */
 		$config = $this->config;
+		assert($config instanceof stdClass);
 
 		// Register SwaggerConfig service with all setter calls
 		$configDef = $builder->addDefinition($this->prefix('config'))
@@ -102,8 +104,8 @@ class SwaggerExtension extends CompilerExtension
 			reset($psrServices);
 			$psrServiceName = key($psrServices);
 
-			/** @var ServiceDefinition $cacheDef */
 			$cacheDef = $builder->getDefinition($this->prefix('cache'));
+			assert($cacheDef instanceof ServiceDefinition);
 			$cacheDef->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
 				->setType(Psr16CacheAdapter::class);
 		}
@@ -114,12 +116,12 @@ class SwaggerExtension extends CompilerExtension
 		if (count($routerDefs) > 0) {
 			reset($routerDefs);
 			$routerDefName = key($routerDefs);
-			/** @var \stdClass $config */
 			$config = $this->config;
+			assert($config instanceof stdClass);
 			$prefix = $config->routePrefix;
 
-			/** @var ServiceDefinition $routerDef */
 			$routerDef = $builder->getDefinition($routerDefName);
+			assert($routerDef instanceof ServiceDefinition);
 			$routerDef->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
 				->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
 				->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])

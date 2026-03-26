@@ -11,7 +11,6 @@ use function count;
 
 /**
  * Adapter for swagger-php v3 (zircote/swagger-php ^3.7).
- *
  */
 class V3GeneratorAdapter implements GeneratorAdapterInterface
 {

@@ -5,7 +5,6 @@ namespace eSportsCZ\Swagger\Cache;
 use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
 use Psr\SimpleCache\CacheInterface;
 
-
 class Psr16CacheAdapter implements CacheAdapterInterface
 {
 
