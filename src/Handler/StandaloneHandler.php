@@ -109,9 +109,10 @@ class StandaloneHandler
 	public function handle(): void
 	{
 		$requestUri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '/';
-		$path = (string) parse_url($requestUri, PHP_URL_PATH);
+		$parsedPath = parse_url($requestUri, PHP_URL_PATH);
+		$path = ($parsedPath !== false && $parsedPath !== null) ? (string) $parsedPath : '/';
 
-		if ($path === '' || $path === false) {
+		if ($path === '') {
 			$path = '/';
 		}
 

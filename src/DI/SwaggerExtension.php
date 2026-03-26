@@ -9,6 +9,7 @@ use eSportsCZ\Swagger\SwaggerConfig;
 use eSportsCZ\Swagger\Ui\AssetLocator;
 use eSportsCZ\Swagger\Ui\UiRenderer;
 use Nette\DI\CompilerExtension;
+use Nette\DI\Definitions\ServiceDefinition;
 use Nette\Routing\Router;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
@@ -44,6 +45,7 @@ class SwaggerExtension extends CompilerExtension
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();
+		/** @var \stdClass $config */
 		$config = $this->config;
 
 		// Register SwaggerConfig service with all setter calls
@@ -100,8 +102,9 @@ class SwaggerExtension extends CompilerExtension
 			reset($psrServices);
 			$psrServiceName = key($psrServices);
 
-			$builder->getDefinition($this->prefix('cache'))
-				->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
+			/** @var ServiceDefinition $cacheDef */
+			$cacheDef = $builder->getDefinition($this->prefix('cache'));
+			$cacheDef->setFactory(Psr16CacheAdapter::class, ['@' . $psrServiceName])
 				->setType(Psr16CacheAdapter::class);
 		}
 
@@ -111,10 +114,13 @@ class SwaggerExtension extends CompilerExtension
 		if (count($routerDefs) > 0) {
 			reset($routerDefs);
 			$routerDefName = key($routerDefs);
-			$prefix = $this->config->routePrefix;
+			/** @var \stdClass $config */
+			$config = $this->config;
+			$prefix = $config->routePrefix;
 
-			$builder->getDefinition($routerDefName)
-				->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
+			/** @var ServiceDefinition $routerDef */
+			$routerDef = $builder->getDefinition($routerDefName);
+			$routerDef->addSetup('addRoute', [$prefix, 'Swagger:default:ui'])
 				->addSetup('addRoute', [$prefix . '/spec.json', 'Swagger:default:specJson'])
 				->addSetup('addRoute', [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])
 				->addSetup('addRoute', [$prefix . '/assets/<file>', 'Swagger:default:asset']);

@@ -12,7 +12,6 @@ use function count;
 /**
  * Adapter for swagger-php v3 (zircote/swagger-php ^3.7).
  *
- * @implements GeneratorAdapterInterface
  */
 class V3GeneratorAdapter implements GeneratorAdapterInterface
 {
@@ -38,17 +37,25 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 		}
 
 		if (count($excludePaths) === 0) {
-			return Generator::scan($paths);
+			$result = Generator::scan($paths);
+		} else {
+			$finder = new Finder();
+			$finder->files()->name('*.php')->in($paths);
+
+			foreach ($excludePaths as $excludePath) {
+				$finder->exclude($excludePath);
+			}
+
+			$result = Generator::scan($finder);
 		}
 
-		$finder = new Finder();
-		$finder->files()->name('*.php')->in($paths);
-
-		foreach ($excludePaths as $excludePath) {
-			$finder->exclude($excludePath);
+		if ($result === null) {
+			throw new RuntimeException(
+				'swagger-php returned null — no OpenAPI annotations found in the provided paths.'
+			);
 		}
 
-		return Generator::scan($finder);
+		return $result;
 	}
 
 }

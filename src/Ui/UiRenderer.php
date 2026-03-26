@@ -13,14 +13,6 @@ use const JSON_UNESCAPED_SLASHES;
 final class UiRenderer
 {
 
-	/** @var AssetLocator */
-	private $assetLocator;
-
-	public function __construct(AssetLocator $assetLocator)
-	{
-		$this->assetLocator = $assetLocator;
-	}
-
 	public function render(
 		SwaggerConfig $config,
 		string $specUrl,

@@ -15,7 +15,6 @@ use function count;
  * Supports OpenAPI 3.0 and 3.1 via Generator::setVersion().
  * Handles the nullable return from v4 generate() method.
  *
- * @implements GeneratorAdapterInterface
  */
 class V4GeneratorAdapter implements GeneratorAdapterInterface
 {
