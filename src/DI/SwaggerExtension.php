@@ -23,6 +23,7 @@ use stdClass;
 use function assert;
 use function class_exists;
 use function count;
+use function interface_exists;
 use function key;
 use function reset;
 
@@ -154,7 +155,7 @@ class SwaggerExtension extends CompilerExtension
 		// Presenter mapping and route wiring: only relevant when UI module is enabled.
 		if ($config->ui->enabled) {
 			// Register Swagger module mapping in PresenterFactory
-			if (class_exists(IPresenterFactory::class)) {
+			if (interface_exists(IPresenterFactory::class)) {
 				$pfDefs = $builder->findByType(IPresenterFactory::class);
 
 				if (count($pfDefs) > 0) {
