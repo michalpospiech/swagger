@@ -48,7 +48,7 @@ class SwaggerExtensionTest extends TestCase
 
 	public function testServicesRegistered(): void
 	{
-		$neonConfig = (string) file_get_contents(__DIR__ . '/fixtures/swagger.neon');
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger.neon');
 		$container = $this->buildContainer($neonConfig);
 
 		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
@@ -108,7 +108,7 @@ services:
 		// ContainerLoader compiles in-process but requires the class to be defined
 		// before the DI Compiler resolves service types. Requiring the file inside
 		// the closure ensures it is loaded before compilation resolves class names.
-		$fixtureFile = __DIR__ . '/fixtures/FakePsr16Cache.php';
+		$fixtureFile = __DIR__ . '/Fixtures/FakePsr16Cache.php';
 		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
 		$class = $loader->load(
 			function (Compiler $compiler) use ($neonConfig, $fixtureFile): void {

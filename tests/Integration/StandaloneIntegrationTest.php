@@ -61,7 +61,7 @@ class StandaloneIntegrationTest extends TestCase
 	public function testAnnotationFixtures_SpecJsonEndpointReturnsValidOpenApi(): void
 	{
 		// D-01, QUAL-03: Full annotation path must emit valid JSON with "openapi" key and fixture title
-		$fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 		$handler = $this->makeRealHandler($fixtureDir);
 
 		$_SERVER['REQUEST_URI'] = '/spec.json';
@@ -78,7 +78,7 @@ class StandaloneIntegrationTest extends TestCase
 	public function testAnnotationFixtures_UiEndpointReturnsHtmlWithSwaggerBundle(): void
 	{
 		// D-01, QUAL-03: UI route must emit SwaggerUIBundle and embed spec URL
-		$fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 		$handler = $this->makeRealHandler($fixtureDir);
 
 		$_SERVER['REQUEST_URI'] = '/';
@@ -98,7 +98,7 @@ class StandaloneIntegrationTest extends TestCase
 			\Tester\Environment::skip('symfony/yaml not installed; skipping YAML output test');
 		}
 
-		$fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 
 		$config = (new SwaggerConfig())
 			->setScanPaths([$fixtureDir])
@@ -127,7 +127,7 @@ class StandaloneIntegrationTest extends TestCase
 			\Tester\Environment::skip('PHP 8.x native attributes require PHP 8.0+; skipping on PHP ' . PHP_VERSION);
 		}
 
-		$fixtureDir = __DIR__ . '/../fixtures/Attributes';
+		$fixtureDir = __DIR__ . '/../Fixtures/Attributes';
 		$handler = $this->makeRealHandler($fixtureDir);
 
 		$_SERVER['REQUEST_URI'] = '/spec.json';
@@ -144,7 +144,7 @@ class StandaloneIntegrationTest extends TestCase
 	public function testAccessGuard_DeniedSpecGuardBlocks403BeforeSpec(): void
 	{
 		// D-01: spec guard returning false must emit 403 and NOT emit any spec output
-		$fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 		$handler = $this->makeRealHandler($fixtureDir);
 		$handler->setSpecGuard(function () {
 			return false;

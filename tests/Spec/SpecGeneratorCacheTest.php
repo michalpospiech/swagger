@@ -23,7 +23,7 @@ class SpecGeneratorCacheTest extends TestCase
 
 	public function setUp(): void
 	{
-		$this->fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$this->fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 		$this->tempCacheDir = sys_get_temp_dir() . '/swagger_gen_cache_test_' . uniqid();
 	}
 

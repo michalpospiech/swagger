@@ -21,7 +21,7 @@ class SpecGeneratorTest extends TestCase
 
 	public function setUp(): void
 	{
-		$this->fixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$this->fixtureDir = __DIR__ . '/../Fixtures/Annotations';
 	}
 
 	public function testConstructorAutoDetectsAdapter(): void
@@ -206,7 +206,7 @@ class SpecGeneratorTest extends TestCase
 			\Tester\Environment::skip('PHP 8.x native attributes require PHP 8.0+; skipping on PHP ' . PHP_VERSION);
 		}
 
-		$attrsFixtureDir = __DIR__ . '/../fixtures/Attributes';
+		$attrsFixtureDir = __DIR__ . '/../Fixtures/Attributes';
 
 		$config = new SwaggerConfig();
 		$config->setScanPaths([$attrsFixtureDir]);

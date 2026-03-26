@@ -20,7 +20,7 @@ class CombinedFlowTest extends TestCase
 	public function testCombinedFlow_AnnotationFixtures_SpecGeneratorAndUiRendererTogether(): void
 	{
 		// MOD-03: SpecGenerator and UiRenderer must work together without StandaloneHandler
-		$annotationsFixtureDir = __DIR__ . '/../fixtures/Annotations';
+		$annotationsFixtureDir = __DIR__ . '/../Fixtures/Annotations';
 
 		$config = (new SwaggerConfig())
 			->setScanPaths([$annotationsFixtureDir])
@@ -58,7 +58,7 @@ class CombinedFlowTest extends TestCase
 			\Tester\Environment::skip('PHP 8.x required for native attribute fixtures');
 		}
 
-		$attrsFixtureDir = __DIR__ . '/../fixtures/Attributes';
+		$attrsFixtureDir = __DIR__ . '/../Fixtures/Attributes';
 
 		$config = (new SwaggerConfig())
 			->setScanPaths([$attrsFixtureDir])
