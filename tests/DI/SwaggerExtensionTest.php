@@ -1,0 +1,131 @@
+<?php declare(strict_types = 1);
+
+require __DIR__ . '/../../vendor/autoload.php';
+
+Tester\Environment::setup();
+
+use eSportsCZ\Swagger\Cache\FileCacheAdapter;
+use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
+use eSportsCZ\Swagger\DI\SwaggerExtension;
+use eSportsCZ\Swagger\Spec\SpecGenerator;
+use eSportsCZ\Swagger\SwaggerConfig;
+use eSportsCZ\Swagger\Ui\AssetLocator;
+use eSportsCZ\Swagger\Ui\UiRenderer;
+use Nette\DI\Compiler;
+use Nette\DI\ContainerLoader;
+use Psr\SimpleCache\CacheInterface;
+use Tester\Assert;
+use Tester\TestCase;
+
+/**
+ * @testCase
+ */
+class SwaggerExtensionTest extends TestCase
+{
+
+	/**
+	 * Build a real Nette DI container compiled with SwaggerExtension and the given NEON config.
+	 *
+	 * Uses ContainerLoader with autoRefresh=true so the container is always recompiled
+	 * from the current source during tests (prevents stale compiled-container issues).
+	 *
+	 * @param string $neonConfig Raw NEON configuration string
+	 * @return \Nette\DI\Container
+	 */
+	private function buildContainer(string $neonConfig): \Nette\DI\Container
+	{
+		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
+		$class = $loader->load(
+			function (Compiler $compiler) use ($neonConfig): void {
+				$compiler->addExtension('swagger', new SwaggerExtension());
+				$compiler->addConfig(\Nette\Neon\Neon::decode($neonConfig));
+			},
+			md5($neonConfig)
+		);
+
+		return new $class();
+	}
+
+	public function testServicesRegistered(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/fixtures/swagger.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
+		Assert::type(SpecGenerator::class, $container->getByType(SpecGenerator::class));
+		Assert::type(UiRenderer::class, $container->getByType(UiRenderer::class));
+		Assert::type(AssetLocator::class, $container->getByType(AssetLocator::class));
+	}
+
+	public function testConfigValuesApplied(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    title: 'My API'
+    cacheEnabled: false
+";
+		$container = $this->buildContainer($neonConfig);
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same(['/tmp/test-src'], $config->getScanPaths());
+		Assert::same('My API', $config->getTitle());
+		Assert::false($config->isCacheEnabled());
+	}
+
+	public function testDefaultCacheIsFileCacheAdapter(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    cacheEnabled: true
+    cachePath: /tmp/swagger-test-cache
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SpecGenerator $generator */
+		$generator = $container->getByType(SpecGenerator::class);
+
+		Assert::type(FileCacheAdapter::class, $generator->getCacheAdapter());
+	}
+
+	public function testPsr16AutoDiscovery(): void
+	{
+		// NEON does not interpret PHP-style escape sequences in unquoted strings.
+		// Use single backslash in the NEON content — in a PHP double-quoted string,
+		// each \\ produces one literal backslash in the string (correct NEON namespace separator).
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    cacheEnabled: true
+    cachePath: /tmp/swagger-psr16-test
+services:
+    - class: eSportsCZ\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
+";
+		// Build container with a custom closure that also loads the fixture class.
+		// ContainerLoader compiles in-process but requires the class to be defined
+		// before the DI Compiler resolves service types. Requiring the file inside
+		// the closure ensures it is loaded before compilation resolves class names.
+		$fixtureFile = __DIR__ . '/fixtures/FakePsr16Cache.php';
+		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
+		$class = $loader->load(
+			function (Compiler $compiler) use ($neonConfig, $fixtureFile): void {
+				require_once $fixtureFile;
+				$compiler->addExtension('swagger', new SwaggerExtension());
+				$compiler->addConfig(\Nette\Neon\Neon::decode($neonConfig));
+			},
+			md5($neonConfig)
+		);
+		$container = new $class();
+
+		/** @var SpecGenerator $generator */
+		$generator = $container->getByType(SpecGenerator::class);
+
+		Assert::type(Psr16CacheAdapter::class, $generator->getCacheAdapter());
+	}
+
+}
+
+(new SwaggerExtensionTest)->run();

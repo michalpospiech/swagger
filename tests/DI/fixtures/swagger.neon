@@ -1,0 +1,5 @@
+swagger:
+    scanPaths:
+        - /tmp/swagger-test-src
+    title: Test API
+    cacheEnabled: false
