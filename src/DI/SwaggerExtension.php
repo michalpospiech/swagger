@@ -179,9 +179,18 @@ class SwaggerExtension extends CompilerExtension
 				$routeClass = class_exists(Route::class)
 					? Route::class
 					: \Nette\Routing\Route::class;
-				$routerDef->addSetup('prepend', [new Statement($routeClass, [$prefix . '/assets/<file>', 'Swagger:default:asset'])])
-					->addSetup('prepend', [new Statement($routeClass, [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])])
-					->addSetup('prepend', [new Statement($routeClass, [$prefix . '/spec.json', 'Swagger:default:specJson'])])
+				$routerDef->addSetup(
+					'prepend',
+					[new Statement($routeClass, [$prefix . '/assets/<file>', 'Swagger:default:asset'])]
+				)
+					->addSetup(
+						'prepend',
+						[new Statement($routeClass, [$prefix . '/spec.yaml', 'Swagger:default:specYaml'])]
+					)
+					->addSetup(
+						'prepend',
+						[new Statement($routeClass, [$prefix . '/spec.json', 'Swagger:default:specJson'])]
+					)
 					->addSetup('prepend', [new Statement($routeClass, [$prefix, 'Swagger:default:ui'])]);
 			}
 		}
