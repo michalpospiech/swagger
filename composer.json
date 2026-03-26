@@ -1,11 +1,25 @@
 {
 	"name": "esportscz/swagger",
 	"version": "0.1.0",
+	"description": "OpenAPI specification generator and Swagger UI for PHP 7.2-8.4 projects (standalone and Nette Framework)",
+	"license": "MIT",
 	"type": "library",
+	"keywords": ["openapi", "swagger", "swagger-ui", "api-documentation", "php", "nette"],
+	"homepage": "https://bitbucket.org/esportscz/swagger",
+	"support": {
+		"issues": "https://bitbucket.org/esportscz/swagger/issues",
+		"source": "https://bitbucket.org/esportscz/swagger/src"
+	},
 	"authors": [
 		{
+			"name": "eSports.cz, s.r.o.",
+			"homepage": "https://esports.cz",
+			"role": "Owner"
+		},
+		{
 			"name": "Michal Pospiech",
-			"email": "michal@pospiech.cz"
+			"email": "michal@pospiech.cz",
+			"role": "Developer"
 		}
 	],
 	"scripts": {
