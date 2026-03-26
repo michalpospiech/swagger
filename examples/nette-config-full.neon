@@ -1,0 +1,57 @@
+# Full Nette DI configuration for esportscz/swagger.
+#
+# Lists every available option with its default value.
+# Copy this file and remove the options you do not need to override.
+#
+# Requires: composer require nette/di
+
+extensions:
+    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+
+swagger:
+    # Directories to scan for OpenAPI annotations / PHP 8 attributes (required)
+    scanPaths:
+        - %appDir%/Api
+        - %appDir%/Controllers
+
+    # Directories to exclude from scanning (optional)
+    excludePaths:
+        - %appDir%/Api/Internal
+
+    # Page title shown in Swagger UI (default: 'API Documentation')
+    title: My Application API
+
+    # OpenAPI specification version: '3.0' or '3.1' (default: '3.0')
+    # OpenAPI 3.1 requires swagger-php v4.
+    version: '3.0'
+
+    # Output format for the spec endpoint: 'json' or 'yaml' (default: 'json')
+    # YAML requires: composer require symfony/yaml
+    outputFormat: json
+
+    # Directory for the file-based cache (default: %tempDir%/swagger)
+    cachePath: %tempDir%/swagger
+
+    # Enable or disable caching (default: true)
+    # When a PSR-16 CacheInterface service is registered in the container,
+    # FileCacheAdapter is automatically replaced with Psr16CacheAdapter.
+    cacheEnabled: true
+
+    # Persist Swagger UI auth tokens across page reloads (default: true)
+    persistAuthorization: true
+
+    # Enable the "Try it out" button in Swagger UI by default (default: true)
+    tryItOut: true
+
+    # Initial expansion state: 'none' | 'list' | 'full' (default: 'list')
+    docExpansion: list
+
+    # Arbitrary SwaggerUIBundle options (key-value pairs)
+    # These are merged on top of the typed options above; uiOptions win on conflict.
+    uiOptions:
+        filter: true
+        deepLinking: true
+
+    # Route prefix used when wiring Nette routes (default: '/swagger')
+    # Routes registered: /swagger, /swagger/spec.json, /swagger/spec.yaml, /swagger/assets/<file>
+    routePrefix: /swagger

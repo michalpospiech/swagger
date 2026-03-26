@@ -1,0 +1,14 @@
+# Minimal Nette DI configuration for esportscz/swagger.
+#
+# Register the extension and provide at least the scanPaths.
+# All other options use sensible defaults.
+#
+# Requires: composer require nette/di
+
+extensions:
+    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+
+swagger:
+    scanPaths:
+        - %appDir%/Api
+    title: My API
