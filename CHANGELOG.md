@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+---
+
+## [1.0.0] - 2026-03-27
+
 ### Added
 
 #### Nette Integration
 - `DefaultPresenter` - auto-registered Nette presenter that handles Swagger UI, spec and asset routes out of the box
 - Automatic `Swagger` module mapping in `PresenterFactory` - no manual presenter creation needed
+- Swagger routes prepended before application routes (ensures correct matching)
 - Modular configuration: `openapi.enabled` and `ui.enabled` boolean options in NEON config
 - When `openapi.enabled: false` — SpecGenerator and cache services are not registered (UI-only mode)
 - When `ui.enabled: false` — UiRenderer, AssetLocator services and route wiring are skipped (generator-only mode)
@@ -23,6 +28,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Validation: throws `InvalidStateException` when `openapi.enabled: false` and `ui.enabled: true` but `ui.specUrl` is not set
 - `SwaggerConfig::setOpenApiEnabled()` / `isOpenApiEnabled()` — programmatic module toggle
 - `SwaggerConfig::setUiEnabled()` / `isUiEnabled()` — programmatic module toggle
+
+#### Other
+- MIT license (eSports.cz, s.r.o.)
 
 ---
 
@@ -96,4 +104,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.0.0]: https://bitbucket.org/esportscz/swagger/src/1.0.0
 [0.1.0]: https://bitbucket.org/esportscz/swagger/src/0.1.0
