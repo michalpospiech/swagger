@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+---
+
+## [1.0.1] - 2026-03-27
+
 ### Fixed
 - `SpecGenerator::resolvePaths()` no longer merges PSR-4 auto-discovered paths with explicit `scanPaths` — when `scanPaths` are configured, only those paths are used; PSR-4 auto-discovery serves as a fallback when no explicit paths are set (prevents duplicate annotation errors when an auto-discovered path is a parent of an explicit path)
 - `SwaggerExtension` cache path default now resolves `tempDir` from DI container parameters instead of relying on `%tempDir%` string expansion, preventing literal `%tempDir%` directories from being created when `cachePath` is not configured
@@ -108,5 +112,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.0.1]: https://bitbucket.org/esportscz/swagger/src/1.0.1
 [1.0.0]: https://bitbucket.org/esportscz/swagger/src/1.0.0
 [0.1.0]: https://bitbucket.org/esportscz/swagger/src/0.1.0
