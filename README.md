@@ -49,7 +49,8 @@ extensions:
     swagger: eSportsCZ\Swagger\DI\SwaggerExtension
 
 swagger:
-    # Directories to scan for OpenAPI annotations / PHP 8 attributes (required, no default)
+    # Directories to scan for OpenAPI annotations / PHP 8 attributes
+    # When omitted or empty, PSR-4 auto-discovery from composer.json is used as fallback
     scanPaths:
         - %appDir%/Api
 ```
@@ -61,7 +62,8 @@ extensions:
     swagger: eSportsCZ\Swagger\DI\SwaggerExtension
 
 swagger:
-    # Directories to scan for OpenAPI annotations / PHP 8 attributes (required, no default)
+    # Directories to scan for OpenAPI annotations / PHP 8 attributes
+    # When omitted or empty, PSR-4 auto-discovery from composer.json is used as fallback
     scanPaths:
         - %appDir%/Api
         - %appDir%/Controllers
@@ -127,7 +129,7 @@ swagger:
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `scanPaths` | `string[]` | **required** | Directories to scan for annotations |
+| `scanPaths` | `string[]` | `[]` | Directories to scan (empty = PSR-4 auto-discovery) |
 | `excludePaths` | `string[]` | `[]` | Directories to exclude |
 | `title` | `string` | `'API Documentation'` | Page title |
 | `version` | `string` | `'3.0'` | OpenAPI version |
@@ -273,7 +275,7 @@ $config = (new SwaggerConfig())
 Directories to scan for OpenAPI annotations/attributes.
 
 - **Default:** `[]`
-- **Note:** When empty, auto-discovery reads PSR-4 namespaces from `composer.json`. Explicit paths and auto-discovered paths are merged and deduplicated.
+- **Note:** When empty, auto-discovery reads PSR-4 namespaces from `composer.json`. When explicit paths are set, PSR-4 auto-discovery is skipped entirely.
 
 ```php
 $config->setScanPaths([

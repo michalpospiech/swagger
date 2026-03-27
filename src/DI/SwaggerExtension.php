@@ -103,10 +103,10 @@ class SwaggerExtension extends CompilerExtension
 
 		if ($config->openapi->enabled) {
 			// Register FileCacheAdapter as default cache service (may be replaced in beforeCompile)
+			$tempDir = $builder->parameters['tempDir'] ?? sys_get_temp_dir();
+			$cachePath = $config->cachePath ?? $tempDir . '/swagger';
 			$builder->addDefinition($this->prefix('cache'))
-				->setFactory(FileCacheAdapter::class, [
-					$config->cachePath ?? '%tempDir%/swagger',
-				]);
+				->setFactory(FileCacheAdapter::class, [$cachePath]);
 
 			// Register SpecGenerator (autowired)
 			$builder->addDefinition($this->prefix('specGenerator'))

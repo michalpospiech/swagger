@@ -160,7 +160,7 @@ class SpecGeneratorTest extends TestCase
 		}
 	}
 
-	public function testExplicitPathsTakePrecedenceAndMergeWithAutoDiscovery(): void
+	public function testExplicitPathsSkipAutoDiscovery(): void
 	{
 		$config = new SwaggerConfig();
 		$config->setScanPaths([$this->fixtureDir]);
@@ -174,7 +174,7 @@ class SpecGeneratorTest extends TestCase
 		/** @var array<string> $paths */
 		$paths = $method->invoke($generator);
 
-		Assert::contains($this->fixtureDir, $paths, 'Explicit path must be in resolved paths');
+		Assert::same([$this->fixtureDir], $paths, 'Resolved paths must equal explicit paths exactly');
 	}
 
 	public function testModuleIndependence(): void

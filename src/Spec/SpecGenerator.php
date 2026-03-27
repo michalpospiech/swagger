@@ -13,9 +13,6 @@ use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
 use function array_keys;
-use function array_merge;
-use function array_unique;
-use function array_values;
 use function class_exists;
 use function count;
 use function dirname;
@@ -182,17 +179,20 @@ class SpecGenerator
 	/**
 	 * Resolve the final list of paths to scan.
 	 *
-	 * Explicit paths from config are always included when set. Auto-discovery
-	 * always runs and its results are merged. Both are deduplicated with array_unique.
+	 * When explicit paths are configured, only those are used. PSR-4 auto-discovery
+	 * serves as a fallback when no explicit paths are set.
 	 *
 	 * @return array<string>
 	 */
 	private function resolvePaths(): array
 	{
 		$explicitPaths = $this->config->getScanPaths();
-		$discoveredPaths = $this->discoverPsr4Paths();
 
-		return array_values(array_unique(array_merge($explicitPaths, $discoveredPaths)));
+		if (count($explicitPaths) > 0) {
+			return $explicitPaths;
+		}
+
+		return $this->discoverPsr4Paths();
 	}
 
 	/**
