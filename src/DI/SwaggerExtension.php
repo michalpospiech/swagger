@@ -26,6 +26,7 @@ use function count;
 use function interface_exists;
 use function key;
 use function reset;
+use function sys_get_temp_dir;
 
 /**
  * Nette DI CompilerExtension that registers all swagger package services from a minimal NEON stanza.
