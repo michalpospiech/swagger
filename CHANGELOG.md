@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- `UiRenderer` — reset default body margin (`margin: 0`) to prevent browser-default whitespace around Swagger UI
+
 ---
 
 ## [1.0.1] - 2026-03-27

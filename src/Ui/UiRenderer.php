@@ -33,7 +33,7 @@ final class UiRenderer
     <title>{$title}</title>
     <link rel="stylesheet" type="text/css" href="{$cssUrl}" />
   </head>
-  <body>
+  <body style="margin: 0;">
     <div id="swagger-ui"></div>
     <script src="{$jsUrl}" charset="UTF-8"></script>
     <script src="{$standaloneJsUrl}" charset="UTF-8"></script>
