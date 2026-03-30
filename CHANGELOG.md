@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+---
+
+## [1.0.2] - 2026-03-30
+
 ### Fixed
 - `UiRenderer` — reset default body margin (`margin: 0`) to prevent browser-default whitespace around Swagger UI
+- `SwaggerExtension` — fix route action casing from `Swagger:default:*` to `Swagger:Default:*` (Nette module presenter names require PascalCase; lowercase `default` caused presenter resolution failures)
 
 ---
 
