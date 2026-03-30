@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.3] - 2026-03-30
+
+### Fixed
+- `DefaultPresenter` — fix link action casing from `:Swagger:default:*` to `:Swagger:Default:*` (consistent PascalCase for Nette module presenter links)
+
+---
+
 ## [1.0.2] - 2026-03-30
 
 ### Fixed

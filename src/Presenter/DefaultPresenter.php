@@ -46,13 +46,13 @@ class DefaultPresenter extends Presenter
 
 	public function actionUi(): void
 	{
-		$cssUrl = $this->link(':Swagger:default:asset', ['file' => 'swagger-ui.css']);
-		$jsUrl = $this->link(':Swagger:default:asset', ['file' => 'swagger-ui-bundle.js']);
-		$standaloneJsUrl = $this->link(':Swagger:default:asset', ['file' => 'swagger-ui-standalone-preset.js']);
+		$cssUrl = $this->link(':Swagger:Default:asset', ['file' => 'swagger-ui.css']);
+		$jsUrl = $this->link(':Swagger:Default:asset', ['file' => 'swagger-ui-bundle.js']);
+		$standaloneJsUrl = $this->link(':Swagger:Default:asset', ['file' => 'swagger-ui-standalone-preset.js']);
 
 		$specUrl = $this->config->getSpecUrl();
 		if ($specUrl === null) {
-			$specUrl = $this->link(':Swagger:default:specJson');
+			$specUrl = $this->link(':Swagger:Default:specJson');
 		}
 
 		$html = $this->renderer->render(
