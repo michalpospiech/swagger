@@ -1,6 +1,6 @@
 {
 	"name": "esportscz/swagger",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"description": "OpenAPI specification generator and Swagger UI for PHP 7.2-8.4 projects (standalone and Nette Framework)",
 	"license": "MIT",
 	"type": "library",
