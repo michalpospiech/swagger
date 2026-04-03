@@ -10,7 +10,6 @@ use Nette\Application\Responses\CallbackResponse;
 use Nette\Application\Responses\TextResponse;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IRequest;
-use Nette\Http\IResponse;
 use function basename;
 use function is_file;
 use function readfile;
@@ -94,7 +93,7 @@ class DefaultPresenter extends Presenter
 		$contentType = $this->assetLocator->getContentType($file);
 
 		$this->sendResponse(new CallbackResponse(
-			static function (IRequest $httpRequest, IResponse $httpResponse) use ($filePath, $contentType): void {
+			static function (IRequest $httpRequest, $httpResponse) use ($filePath, $contentType): void {
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'public, max-age=86400');
 				readfile($filePath);
@@ -118,7 +117,7 @@ class DefaultPresenter extends Presenter
 		$spec = $this->specGenerator->generate();
 
 		$this->sendResponse(new CallbackResponse(
-			static function (IRequest $httpRequest, IResponse $httpResponse) use ($spec, $contentType): void {
+			static function (IRequest $httpRequest, $httpResponse) use ($spec, $contentType): void {
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'no-cache, must-revalidate');
 				echo $spec;
