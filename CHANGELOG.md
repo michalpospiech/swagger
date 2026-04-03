@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `SwaggerExtension` - use string literal instead of `::class` for `Nette\Routing\Route` fallback (PHPStan cannot resolve optional class via `::class`)
 - `DefaultPresenter` - remove explicit `IResponse` type-hint from `CallbackResponse` closures (signature mismatch with `Nette\Http\Response` in newer nette/application versions)
 - Add `symfony/finder` to `require` - used directly in `V3GeneratorAdapter` and `V4GeneratorAdapter` (was only available as transitive dependency)
+- Remove hardcoded `phpVersion` from `phpstan.neon` - PHPStan now infers PHP version from `config.platform.php` in `composer.json` or the runtime PHP version
+- `bitbucket-pipelines.yml` - run PHPStan and Tests on both PHP 7.2 and PHP 8.2 in parallel
 
 ---
 
