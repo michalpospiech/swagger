@@ -21,7 +21,7 @@ use const PHP_URL_PATH;
 /**
  * Plain-PHP HTTP entry point for Swagger UI, spec endpoints, and bundled assets.
  *
- * Drop this into any PHP project entry file (e.g. swagger.php) — no framework required.
+ * Drop this into any PHP project entry file (e.g. swagger.php) - no framework required.
  * Call handle() to route REQUEST_URI and emit the appropriate HTTP response.
  *
  * Routes:
@@ -33,8 +33,8 @@ use const PHP_URL_PATH;
  *   *               → 404 plain text
  *
  * Guards:
- *   setUiGuard(callable)   — closure called with no args; return false to block (403)
- *   setSpecGuard(callable) — same contract, applied to spec routes only
+ *   setUiGuard(callable)   - closure called with no args; return false to block (403)
+ *   setSpecGuard(callable) - same contract, applied to spec routes only
  *   Both default to null (public access, INT-05).
  */
 class StandaloneHandler
@@ -128,7 +128,7 @@ class StandaloneHandler
 		} elseif ($path === '/spec.yaml') {
 			$this->handleSpec('yaml');
 		} elseif (strpos($path, '/assets/') === 0) {
-			// Extract filename — basename() strips any directory traversal
+			// Extract filename - basename() strips any directory traversal
 			$filename = basename(substr($path, strlen('/assets/')));
 			$this->handleAsset($filename);
 		} else {

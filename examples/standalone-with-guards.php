@@ -41,7 +41,7 @@ $handler->setUiGuard(function () {
     return true;
 });
 
-// Spec endpoint is public — API clients can download the spec without credentials.
+// Spec endpoint is public - API clients can download the spec without credentials.
 // To also protect the spec, uncomment and configure the line below:
 // $handler->setSpecGuard(function () {
 //     return ($_SERVER['HTTP_X_API_KEY'] ?? '') === getenv('SWAGGER_API_KEY');

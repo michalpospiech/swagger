@@ -19,7 +19,7 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 	 * Scan source paths and generate an OpenAPI specification object using swagger-php v3.
 	 *
 	 * swagger-php v3 only supports OpenAPI 3.0. If version '3.1' is requested,
-	 * a RuntimeException is thrown — use V4GeneratorAdapter for OpenAPI 3.1 support.
+	 * a RuntimeException is thrown - use V4GeneratorAdapter for OpenAPI 3.1 support.
 	 *
 	 * @param array<string> $paths Absolute paths to directories/files to scan
 	 * @param array<string> $excludePaths Paths to exclude from scanning
@@ -50,7 +50,7 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 
 		if ($result === null) {
 			throw new RuntimeException(
-				'swagger-php returned null — no OpenAPI annotations found in the provided paths.'
+				'swagger-php returned null - no OpenAPI annotations found in the provided paths.'
 			);
 		}
 

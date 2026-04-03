@@ -50,7 +50,7 @@ swagger:
     docExpansion: list
 
     # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
-    # Merged on top of the typed options above — uiOptions win on conflict.
+    # Merged on top of the typed options above - uiOptions win on conflict.
     uiOptions:
         filter: true
         deepLinking: true
@@ -61,14 +61,14 @@ swagger:
 
     # OpenAPI generation module
     openapi:
-        # Enable OpenAPI spec generation — registers SpecGenerator + cache (default: true)
+        # Enable OpenAPI spec generation - registers SpecGenerator + cache (default: true)
         enabled: true
 
     # Swagger UI module
     ui:
-        # Enable Swagger UI — registers UiRenderer, AssetLocator and routes (default: true)
+        # Enable Swagger UI - registers UiRenderer, AssetLocator and routes (default: true)
         enabled: true
 
-        # External spec URL — overrides the default /spec.json path (default: null)
+        # External spec URL - overrides the default /spec.json path (default: null)
         # Required when openapi.enabled is false and ui.enabled is true
         specUrl: null

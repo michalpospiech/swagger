@@ -1,7 +1,7 @@
 <?php declare(strict_types = 1);
 
 /**
- * OpenAPI generator only — no Swagger UI (MOD-01).
+ * OpenAPI generator only - no Swagger UI (MOD-01).
  *
  * Use this pattern when you only need to expose the OpenAPI specification
  * (for API clients, code generators, Postman collections, etc.)

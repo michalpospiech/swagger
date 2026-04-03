@@ -11,14 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.1.1] - 2026-04-03
 
 ### Fixed
-- Add `composer.lock` to `.gitignore` — lock files should not be committed in library packages (only in applications)
+- Add `composer.lock` to `.gitignore` - lock files should not be committed in library packages (only in applications)
 
 ---
 
 ## [1.1.0] - 2026-04-03
 
 ### Added
-- `SwaggerConfig::setCustomCss()` / `getCustomCss()` — optional inline `<style>` block injected into the Swagger UI page head for custom CSS overrides
+- `SwaggerConfig::setCustomCss()` / `getCustomCss()` - optional inline `<style>` block injected into the Swagger UI page head for custom CSS overrides
 - `customCss` NEON configuration key in `SwaggerExtension` (supports multiline strings via `|` syntax)
 - `UiRenderer` renders `<style>` block after the Swagger UI CSS `<link>` when `customCss` is set
 
@@ -27,22 +27,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.0.3] - 2026-03-30
 
 ### Fixed
-- `DefaultPresenter` — fix link action casing from `:Swagger:default:*` to `:Swagger:Default:*` (consistent PascalCase for Nette module presenter links)
+- `DefaultPresenter` - fix link action casing from `:Swagger:default:*` to `:Swagger:Default:*` (consistent PascalCase for Nette module presenter links)
 
 ---
 
 ## [1.0.2] - 2026-03-30
 
 ### Fixed
-- `UiRenderer` — reset default body margin (`margin: 0`) to prevent browser-default whitespace around Swagger UI
-- `SwaggerExtension` — fix route action casing from `Swagger:default:*` to `Swagger:Default:*` (Nette module presenter names require PascalCase; lowercase `default` caused presenter resolution failures)
+- `UiRenderer` - reset default body margin (`margin: 0`) to prevent browser-default whitespace around Swagger UI
+- `SwaggerExtension` - fix route action casing from `Swagger:default:*` to `Swagger:Default:*` (Nette module presenter names require PascalCase; lowercase `default` caused presenter resolution failures)
 
 ---
 
 ## [1.0.1] - 2026-03-27
 
 ### Fixed
-- `SpecGenerator::resolvePaths()` no longer merges PSR-4 auto-discovered paths with explicit `scanPaths` — when `scanPaths` are configured, only those paths are used; PSR-4 auto-discovery serves as a fallback when no explicit paths are set (prevents duplicate annotation errors when an auto-discovered path is a parent of an explicit path)
+- `SpecGenerator::resolvePaths()` no longer merges PSR-4 auto-discovered paths with explicit `scanPaths` - when `scanPaths` are configured, only those paths are used; PSR-4 auto-discovery serves as a fallback when no explicit paths are set (prevents duplicate annotation errors when an auto-discovered path is a parent of an explicit path)
 - `SwaggerExtension` cache path default now resolves `tempDir` from DI container parameters instead of relying on `%tempDir%` string expansion, preventing literal `%tempDir%` directories from being created when `cachePath` is not configured
 
 ---
@@ -56,17 +56,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Automatic `Swagger` module mapping in `PresenterFactory` - no manual presenter creation needed
 - Swagger routes prepended before application routes (ensures correct matching)
 - Modular configuration: `openapi.enabled` and `ui.enabled` boolean options in NEON config
-- When `openapi.enabled: false` — SpecGenerator and cache services are not registered (UI-only mode)
-- When `ui.enabled: false` — UiRenderer, AssetLocator services and route wiring are skipped (generator-only mode)
+- When `openapi.enabled: false` - SpecGenerator and cache services are not registered (UI-only mode)
+- When `ui.enabled: false` - UiRenderer, AssetLocator services and route wiring are skipped (generator-only mode)
 - Both modules enabled by default for backward compatibility
 
 #### Configuration
-- `ui.specUrl` option — external OpenAPI spec URL for UI-only mode (overrides default `/spec.json`)
-- `SwaggerConfig::setSpecUrl()` / `getSpecUrl()` — programmatic spec URL override
+- `ui.specUrl` option - external OpenAPI spec URL for UI-only mode (overrides default `/spec.json`)
+- `SwaggerConfig::setSpecUrl()` / `getSpecUrl()` - programmatic spec URL override
 - NEON `ui.specUrl` option in `SwaggerExtension` schema
 - Validation: throws `InvalidStateException` when `openapi.enabled: false` and `ui.enabled: true` but `ui.specUrl` is not set
-- `SwaggerConfig::setOpenApiEnabled()` / `isOpenApiEnabled()` — programmatic module toggle
-- `SwaggerConfig::setUiEnabled()` / `isUiEnabled()` — programmatic module toggle
+- `SwaggerConfig::setOpenApiEnabled()` / `isOpenApiEnabled()` - programmatic module toggle
+- `SwaggerConfig::setUiEnabled()` / `isUiEnabled()` - programmatic module toggle
 
 #### Other
 - MIT license (eSports.cz, s.r.o.)
@@ -103,34 +103,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `UiRenderer` renders full Swagger UI HTML page with configurable options
 - `AssetLocator` resolves bundled asset paths and content types from vendor directory
 - Configurable page title via `SwaggerConfig::setTitle()`
-- `persistAuthorization` defaults to `true` — auth tokens survive page reloads
-- `tryItOutEnabled` defaults to `true` — live testing on by default
+- `persistAuthorization` defaults to `true` - auth tokens survive page reloads
+- `tryItOutEnabled` defaults to `true` - live testing on by default
 - Configurable `docExpansion` (`none` / `list` / `full`) via `SwaggerConfig::setDocExpansion()`
 - Full `SwaggerUIBundle` option passthrough via `SwaggerConfig::setUiOptions()`
 - `uiOptions` values override typed setters (highest priority)
 - Static asset proxy routes bundled JS, CSS, and PNG files from vendor
 
 #### Standalone Handler
-- `StandaloneHandler` — plain-PHP HTTP handler, no framework required
+- `StandaloneHandler` - plain-PHP HTTP handler, no framework required
 - Automatic routing: UI (`/`, `/index`), spec (`/spec.json`, `/spec.yaml`), assets (`/assets/*`), 404 fallback
 - Independent access guards for UI and spec routes (`setUiGuard()`, `setSpecGuard()`)
 - Guards are closures returning `bool`; `false` triggers 403 Forbidden
-- Public by default — explicit opt-in for protection
+- Public by default - explicit opt-in for protection
 - Asset filenames sanitised with `basename()` to prevent directory traversal
 - Spec routes served with `Cache-Control: no-cache, must-revalidate`
 - Asset routes served with `Cache-Control: public, max-age=86400`
 
 #### Nette Integration
-- `SwaggerExtension` — Nette DI `CompilerExtension` for NEON configuration
+- `SwaggerExtension` - Nette DI `CompilerExtension` for NEON configuration
 - Automatic service registration: `SwaggerConfig`, `SpecGenerator`, `AssetLocator`, `UiRenderer`
 - Full NEON schema with validation: `scanPaths`, `excludePaths`, `title`, `version`, `outputFormat`, `cachePath`, `cacheEnabled`, `persistAuthorization`, `tryItOut`, `docExpansion`, `uiOptions`, `routePrefix`
 - PSR-16 cache auto-discovery: automatically replaces `FileCacheAdapter` with `Psr16CacheAdapter` when a `Psr\SimpleCache\CacheInterface` service is found in the container
-- Route wiring via `Nette\Routing\Router` — automatically registers spec and asset routes under configurable `routePrefix` (default: `/swagger`)
+- Route wiring via `Nette\Routing\Router` - automatically registers spec and asset routes under configurable `routePrefix` (default: `/swagger`)
 - Route wiring silently skipped when no Router service is found in container
 
 #### Quality
 - PHP `^7.2 || ^8.0` compatibility throughout the package source
-- No native PHP attributes in package source — PHP 7.2 compatible code only
+- No native PHP attributes in package source - PHP 7.2 compatible code only
 - PHPStan level 8 with `phpVersion: 70200`
 - orisai/coding-standard compliance
 - nette/tester test suite

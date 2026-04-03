@@ -10,7 +10,7 @@
  * Replace `YourApp\RedisCache` with any class that implements
  * Psr\SimpleCache\CacheInterface.
  *
- * In Nette projects the swap is automatic — see examples/nette-config-full.neon.
+ * In Nette projects the swap is automatic - see examples/nette-config-full.neon.
  */
 
 require __DIR__ . '/../vendor/autoload.php';

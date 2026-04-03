@@ -104,7 +104,7 @@ class FileCacheAdapter implements CacheAdapterInterface
 	/**
 	 * Build the full file path for a given cache key.
 	 *
-	 * @param string $key Cache key (MD5 — already filesystem-safe)
+	 * @param string $key Cache key (MD5 - already filesystem-safe)
 	 * @return string Absolute path to the cache file
 	 */
 	private function getCacheFilePath(string $key): string
