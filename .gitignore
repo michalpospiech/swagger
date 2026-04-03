@@ -18,6 +18,7 @@ temp
 
 # Composer
 vendor
+composer.lock
 
 # Other
 .planning

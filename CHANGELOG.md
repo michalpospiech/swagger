@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.1] - 2026-04-03
+
+### Fixed
+- Add `composer.lock` to `.gitignore` — lock files should not be committed in library packages (only in applications)
+
+---
+
 ## [1.1.0] - 2026-04-03
 
 ### Added
@@ -136,6 +143,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.1.1]: https://bitbucket.org/esportscz/swagger/src/1.1.1
 [1.1.0]: https://bitbucket.org/esportscz/swagger/src/1.1.0
 [1.0.1]: https://bitbucket.org/esportscz/swagger/src/1.0.1
 [1.0.0]: https://bitbucket.org/esportscz/swagger/src/1.0.0
