@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.0] - 2026-04-03
+
+### Added
+- `SwaggerConfig::setCustomCss()` / `getCustomCss()` — optional inline `<style>` block injected into the Swagger UI page head for custom CSS overrides
+- `customCss` NEON configuration key in `SwaggerExtension` (supports multiline strings via `|` syntax)
+- `UiRenderer` renders `<style>` block after the Swagger UI CSS `<link>` when `customCss` is set
+
+---
+
 ## [1.0.3] - 2026-03-30
 
 ### Fixed
@@ -127,6 +136,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.1.0]: https://bitbucket.org/esportscz/swagger/src/1.1.0
 [1.0.1]: https://bitbucket.org/esportscz/swagger/src/1.0.1
 [1.0.0]: https://bitbucket.org/esportscz/swagger/src/1.0.0
 [0.1.0]: https://bitbucket.org/esportscz/swagger/src/0.1.0

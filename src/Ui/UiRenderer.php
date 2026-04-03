@@ -25,13 +25,20 @@ final class UiRenderer
 		$configJson = json_encode($uiConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 		$title = htmlspecialchars($config->getTitle(), ENT_QUOTES, 'UTF-8');
 
+		$customCssHtml = '';
+		$customCss = $config->getCustomCss();
+
+		if ($customCss !== null && $customCss !== '') {
+			$customCssHtml = "\n    <style>{$customCss}</style>";
+		}
+
 		return <<<HTML
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <title>{$title}</title>
-    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />
+    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />{$customCssHtml}
   </head>
   <body style="margin: 0;">
     <div id="swagger-ui"></div>

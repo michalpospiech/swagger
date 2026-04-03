@@ -122,6 +122,27 @@ class UiRendererTest extends TestCase
 		Assert::contains('"persistAuthorization":false', str_replace(' ', '', $html));
 	}
 
+	public function testRenderContainsCustomCssWhenSet(): void
+	{
+		$css = '.swagger-ui .markdown li { margin-bottom: 0.5em; }';
+		$this->config->setCustomCss($css);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('<style>' . $css . '</style>', $html);
+	}
+
+	public function testRenderNoStyleTagWhenCustomCssNull(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('<style>', $html);
+	}
+
+	public function testRenderNoStyleTagWhenCustomCssEmpty(): void
+	{
+		$this->config->setCustomCss('');
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('<style>', $html);
+	}
+
 	public function testRenderWorksWithoutSpecGenerator(): void
 	{
 		// MOD-02: no SpecGenerator needed

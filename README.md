@@ -100,6 +100,12 @@ swagger:
     # Initial expansion state of operations and tags: 'none' | 'list' | 'full' (default: 'list')
     docExpansion: list
 
+    # Custom CSS injected as inline <style> block in the Swagger UI page (default: null)
+    customCss: |
+        .swagger-ui .markdown li {
+            margin-bottom: 0.5em;
+        }
+
     # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
     # Merged on top of the typed options above - uiOptions win on conflict
     uiOptions:
@@ -139,6 +145,7 @@ swagger:
 | `persistAuthorization` | `bool` | `true` | Persist auth tokens |
 | `tryItOut` | `bool` | `true` | Enable Try It Out |
 | `docExpansion` | `none\|list\|full` | `list` | Initial expansion state |
+| `customCss` | `string\|null` | `null` | Custom CSS injected as inline `<style>` block |
 | `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
 | `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
 | `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
@@ -378,6 +385,16 @@ Controls the initial expansion state of operations and tags.
 
 ```php
 $config->setDocExpansion('none'); // collapse everything on load
+```
+
+### `setCustomCss(?string $css): self`
+
+Inject custom CSS as an inline `<style>` block in the Swagger UI page head. Useful for tweaking Swagger UI styling without creating a separate CSS file.
+
+- **Default:** `null` (no custom CSS)
+
+```php
+$config->setCustomCss('.swagger-ui .markdown li { margin-bottom: 0.5em; }');
 ```
 
 ### `setUiOptions(array $options): self`

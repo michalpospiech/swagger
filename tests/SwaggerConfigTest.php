@@ -79,6 +79,28 @@ class SwaggerConfigTest extends TestCase
 		Assert::same(['filter' => true], $config->getUiOptions());
 	}
 
+	public function testCustomCssDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getCustomCss());
+	}
+
+	public function testCustomCssSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$css = '.swagger-ui .markdown li { margin-bottom: 0.5em; }';
+		Assert::same($config, $config->setCustomCss($css));
+		Assert::same($css, $config->getCustomCss());
+	}
+
+	public function testCustomCssSetToNull(): void
+	{
+		$config = new SwaggerConfig();
+		$config->setCustomCss('body { color: red; }');
+		$config->setCustomCss(null);
+		Assert::null($config->getCustomCss());
+	}
+
 	public function testDocExpansionValues(): void
 	{
 		$config = new SwaggerConfig();

@@ -47,6 +47,9 @@ class SwaggerConfig
 	/** @var string|null */
 	private $specUrl = null;
 
+	/** @var string|null */
+	private $customCss = null;
+
 	/**
 	 * @param array<string> $paths
 	 */
@@ -231,6 +234,18 @@ class SwaggerConfig
 	public function getSpecUrl(): ?string
 	{
 		return $this->specUrl;
+	}
+
+	public function setCustomCss(?string $css): self
+	{
+		$this->customCss = $css;
+
+		return $this;
+	}
+
+	public function getCustomCss(): ?string
+	{
+		return $this->customCss;
 	}
 
 }

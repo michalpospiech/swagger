@@ -292,6 +292,35 @@ swagger:
 		Assert::same('/app/<presenter>/<action>', $masks[4]);
 	}
 
+	public function testCustomCssAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    customCss: '.swagger-ui .markdown li { margin-bottom: 0.5em; }'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('.swagger-ui .markdown li { margin-bottom: 0.5em; }', $config->getCustomCss());
+	}
+
+	public function testCustomCssNullByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::null($config->getCustomCss());
+	}
+
 	public function testPresenterNotRegisteredWhenUiDisabled(): void
 	{
 		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-openapi-only.neon');

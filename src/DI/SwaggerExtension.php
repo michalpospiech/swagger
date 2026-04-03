@@ -48,6 +48,7 @@ class SwaggerExtension extends CompilerExtension
 			'tryItOut' => Expect::bool()->default(true),
 			'docExpansion' => Expect::anyOf('none', 'list', 'full')->default('list'),
 			'uiOptions' => Expect::array()->default([]),
+			'customCss' => Expect::string()->nullable()->default(null),
 			'routePrefix' => Expect::string()->default('/swagger'),
 			'openapi' => Expect::structure([
 				'enabled' => Expect::bool()->default(true),
@@ -92,6 +93,10 @@ class SwaggerExtension extends CompilerExtension
 
 		if ($config->cachePath !== null) {
 			$configDef->addSetup('setCachePath', [$config->cachePath]);
+		}
+
+		if ($config->customCss !== null) {
+			$configDef->addSetup('setCustomCss', [$config->customCss]);
 		}
 
 		if ($config->ui->specUrl !== null) {
