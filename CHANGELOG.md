@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.2.0] - 2026-04-05
+
+### Added
+- Multiple OpenAPI spec URL support via `SwaggerConfig::setSpecUrls()` / `getSpecUrls()` - configures Swagger UI `urls` dropdown for switching between multiple specifications
+- `SwaggerConfig::setSpecUrlsPrimaryName()` / `getSpecUrlsPrimaryName()` - selects which spec is shown first in the dropdown
+- `ui.specUrls` NEON list option in `SwaggerExtension` - array of `{url, name}` objects for multiple spec URLs
+- `ui.specUrlsPrimaryName` NEON string option in `SwaggerExtension` - default spec name in the dropdown
+- Validation: `specUrl` and `specUrls` are mutually exclusive (throws `InvalidStateException` if both are set)
+- Validation: `specUrls` accepted as alternative to `specUrl` when `openapi.enabled: false` and `ui.enabled: true`
+
+---
+
 ## [1.1.1] - 2026-04-03
 
 ### Fixed
@@ -148,6 +160,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.2.0]: https://bitbucket.org/esportscz/swagger/src/1.2.0
 [1.1.1]: https://bitbucket.org/esportscz/swagger/src/1.1.1
 [1.1.0]: https://bitbucket.org/esportscz/swagger/src/1.1.0
 [1.0.1]: https://bitbucket.org/esportscz/swagger/src/1.0.1

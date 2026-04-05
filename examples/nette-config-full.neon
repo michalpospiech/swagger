@@ -71,4 +71,17 @@ swagger:
 
         # External spec URL - overrides the default /spec.json path (default: null)
         # Required when openapi.enabled is false and ui.enabled is true
+        # Mutually exclusive with specUrls
         specUrl: null
+
+        # Multiple spec URLs - shows a dropdown to switch between specs (default: null)
+        # Each entry requires 'url' and 'name' keys
+        # Mutually exclusive with specUrl
+        # specUrls:
+        #     - url: 'https://api-v1.example.com/openapi.json'
+        #       name: 'API v1'
+        #     - url: 'https://api-v2.example.com/openapi.json'
+        #       name: 'API v2'
+
+        # Default spec shown in the dropdown when specUrls is used (default: null)
+        # specUrlsPrimaryName: 'API v1'

@@ -128,7 +128,20 @@ swagger:
 
         # External spec URL - overrides the default /spec.json path (default: null)
         # Required when openapi.enabled is false and ui.enabled is true
+        # Mutually exclusive with specUrls
         specUrl: null
+
+        # Multiple spec URLs - shows a dropdown to switch between specs (default: null)
+        # Each entry requires 'url' and 'name' keys
+        # Mutually exclusive with specUrl
+        # specUrls:
+        #     - url: 'https://api-v1.example.com/openapi.json'
+        #       name: 'API v1'
+        #     - url: 'https://api-v2.example.com/openapi.json'
+        #       name: 'API v2'
+
+        # Default spec shown in the dropdown when specUrls is used (default: null)
+        # specUrlsPrimaryName: 'API v1'
 ```
 
 ### NEON Configuration Reference
@@ -151,6 +164,8 @@ swagger:
 | `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
 | `ui.enabled` | `bool` | `true` | Enable Swagger UI (UiRenderer + AssetLocator + routes) |
 | `ui.specUrl` | `string\|null` | `null` | External spec URL for UI (overrides `/spec.json`) |
+| `ui.specUrls` | `array\|null` | `null` | Multiple spec URLs - shows dropdown (each entry: `{url, name}`) |
+| `ui.specUrlsPrimaryName` | `string\|null` | `null` | Default spec name in dropdown when `specUrls` is used |
 
 ### Modular Configuration
 
@@ -175,7 +190,22 @@ swagger:
         specUrl: 'https://api.example.com/openapi.json'
 ```
 
-> **Note:** When `openapi.enabled: false` and `ui.enabled: true`, the `ui.specUrl` option is **required** - the extension throws `InvalidStateException` if it is not set.
+```neon
+# UI only - multiple external specs with dropdown selector
+swagger:
+    scanPaths: []
+    openapi:
+        enabled: false
+    ui:
+        specUrls:
+            - url: 'https://api-v1.example.com/openapi.json'
+              name: 'API v1'
+            - url: 'https://api-v2.example.com/openapi.json'
+              name: 'API v2'
+        specUrlsPrimaryName: 'API v2'
+```
+
+> **Note:** When `openapi.enabled: false` and `ui.enabled: true`, either `ui.specUrl` or `ui.specUrls` is **required** - the extension throws `InvalidStateException` if neither is set. The two options are mutually exclusive.
 
 ### PSR-16 Cache Auto-Discovery
 
@@ -413,12 +443,35 @@ $config->setUiOptions([
 
 ### `setSpecUrl(?string $url): self`
 
-Set a custom spec URL for Swagger UI. When set, the UI loads the OpenAPI specification from this URL instead of the default `/spec.json`. Required for UI-only mode (`openapi.enabled: false`).
+Set a custom spec URL for Swagger UI. When set, the UI loads the OpenAPI specification from this URL instead of the default `/spec.json`. Required for UI-only mode (`openapi.enabled: false`) unless `setSpecUrls()` is used. Mutually exclusive with `setSpecUrls()`.
 
 - **Default:** `null` (uses `/spec.json`)
 
 ```php
 $config->setSpecUrl('https://api.example.com/openapi.json');
+```
+
+### `setSpecUrls(array $urls): self`
+
+Set multiple spec URLs for Swagger UI. When set, the UI displays a dropdown selector allowing users to switch between different OpenAPI specifications. Each entry must be an associative array with `url` and `name` keys. Mutually exclusive with `setSpecUrl()`.
+
+- **Default:** `null`
+
+```php
+$config->setSpecUrls([
+    ['url' => 'https://api-v1.example.com/openapi.json', 'name' => 'API v1'],
+    ['url' => 'https://api-v2.example.com/openapi.json', 'name' => 'API v2'],
+]);
+```
+
+### `setSpecUrlsPrimaryName(?string $name): self`
+
+Select which spec is shown first in the dropdown when `setSpecUrls()` is used. The name must match one of the `name` values in the `specUrls` array.
+
+- **Default:** `null` (first spec in the array)
+
+```php
+$config->setSpecUrlsPrimaryName('API v2');
 ```
 
 ### `setOpenApiEnabled(bool $value): self`

@@ -4,6 +4,7 @@ namespace eSportsCZ\Swagger\Ui;
 
 use eSportsCZ\Swagger\SwaggerConfig;
 use function array_merge;
+use function count;
 use function htmlspecialchars;
 use function json_encode;
 use const ENT_QUOTES;
@@ -67,13 +68,25 @@ HTML;
 	private function buildUiConfig(SwaggerConfig $config, string $specUrl): array
 	{
 		$base = [
-			'url' => $specUrl,
 			'dom_id' => '#swagger-ui',
 			'persistAuthorization' => $config->isPersistAuthorization(),
 			'tryItOutEnabled' => $config->isTryItOutEnabled(),
 			'docExpansion' => $config->getDocExpansion(),
 			'deepLinking' => true,
 		];
+
+		$specUrls = $config->getSpecUrls();
+
+		if ($specUrls !== null && count($specUrls) > 0) {
+			$base['urls'] = $specUrls;
+			$primaryName = $config->getSpecUrlsPrimaryName();
+
+			if ($primaryName !== null) {
+				$base['urls.primaryName'] = $primaryName;
+			}
+		} else {
+			$base['url'] = $specUrl;
+		}
 
 		// D-09: uiOptions override typed setters; array_merge so uiOptions win
 		return array_merge($base, $config->getUiOptions());

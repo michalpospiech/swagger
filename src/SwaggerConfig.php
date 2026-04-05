@@ -47,6 +47,12 @@ class SwaggerConfig
 	/** @var string|null */
 	private $specUrl = null;
 
+	/** @var array<array{url: string, name: string}>|null */
+	private $specUrls = null;
+
+	/** @var string|null */
+	private $specUrlsPrimaryName = null;
+
 	/** @var string|null */
 	private $customCss = null;
 
@@ -234,6 +240,36 @@ class SwaggerConfig
 	public function getSpecUrl(): ?string
 	{
 		return $this->specUrl;
+	}
+
+	/**
+	 * @param array<array{url: string, name: string}> $urls
+	 */
+	public function setSpecUrls(array $urls): self
+	{
+		$this->specUrls = $urls;
+
+		return $this;
+	}
+
+	/**
+	 * @return array<array{url: string, name: string}>|null
+	 */
+	public function getSpecUrls(): ?array
+	{
+		return $this->specUrls;
+	}
+
+	public function setSpecUrlsPrimaryName(?string $name): self
+	{
+		$this->specUrlsPrimaryName = $name;
+
+		return $this;
+	}
+
+	public function getSpecUrlsPrimaryName(): ?string
+	{
+		return $this->specUrlsPrimaryName;
 	}
 
 	public function setCustomCss(?string $css): self

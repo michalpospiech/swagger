@@ -56,6 +56,13 @@ class SwaggerExtension extends CompilerExtension
 			'ui' => Expect::structure([
 				'enabled' => Expect::bool()->default(true),
 				'specUrl' => Expect::string()->nullable()->default(null),
+				'specUrls' => Expect::listOf(
+					Expect::structure([
+						'url' => Expect::string()->required(),
+						'name' => Expect::string()->required(),
+					])
+				)->nullable()->default(null),
+				'specUrlsPrimaryName' => Expect::string()->nullable()->default(null),
 			]),
 		]);
 	}
@@ -66,9 +73,19 @@ class SwaggerExtension extends CompilerExtension
 		$config = $this->config;
 		assert($config instanceof stdClass);
 
-		if (!$config->openapi->enabled && $config->ui->enabled && $config->ui->specUrl === null) {
+		$hasSpecUrl = $config->ui->specUrl !== null;
+		$hasSpecUrls = $config->ui->specUrls !== null && count($config->ui->specUrls) > 0;
+
+		if ($hasSpecUrl && $hasSpecUrls) {
 			throw new InvalidStateException(
-				'swagger.ui.specUrl must be set when openapi.enabled is false and ui.enabled is true. '
+				'swagger.ui.specUrl and swagger.ui.specUrls are mutually exclusive. '
+				. 'Use specUrl for a single spec or specUrls for multiple specs.'
+			);
+		}
+
+		if (!$config->openapi->enabled && $config->ui->enabled && !$hasSpecUrl && !$hasSpecUrls) {
+			throw new InvalidStateException(
+				'swagger.ui.specUrl or swagger.ui.specUrls must be set when openapi.enabled is false and ui.enabled is true. '
 				. 'The UI needs a spec URL to display.'
 			);
 		}
@@ -101,6 +118,20 @@ class SwaggerExtension extends CompilerExtension
 
 		if ($config->ui->specUrl !== null) {
 			$configDef->addSetup('setSpecUrl', [$config->ui->specUrl]);
+		}
+
+		if ($config->ui->specUrls !== null && count($config->ui->specUrls) > 0) {
+			$urls = [];
+
+			foreach ($config->ui->specUrls as $entry) {
+				$urls[] = ['url' => $entry->url, 'name' => $entry->name];
+			}
+
+			$configDef->addSetup('setSpecUrls', [$urls]);
+		}
+
+		if ($config->ui->specUrlsPrimaryName !== null) {
+			$configDef->addSetup('setSpecUrlsPrimaryName', [$config->ui->specUrlsPrimaryName]);
 		}
 
 		if (!$config->cacheEnabled) {
