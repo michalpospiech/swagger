@@ -101,6 +101,44 @@ class SwaggerConfigTest extends TestCase
 		Assert::null($config->getCustomCss());
 	}
 
+	public function testSpecUrlsDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getSpecUrls());
+	}
+
+	public function testSpecUrlsPrimaryNameDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getSpecUrlsPrimaryName());
+	}
+
+	public function testSpecUrlsSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$urls = [
+			['url' => 'https://api1.example.com/spec.json', 'name' => 'API v1'],
+			['url' => 'https://api2.example.com/spec.json', 'name' => 'API v2'],
+		];
+		Assert::same($config, $config->setSpecUrls($urls));
+		Assert::same($urls, $config->getSpecUrls());
+	}
+
+	public function testSpecUrlsPrimaryNameSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::same($config, $config->setSpecUrlsPrimaryName('API v1'));
+		Assert::same('API v1', $config->getSpecUrlsPrimaryName());
+	}
+
+	public function testSpecUrlsPrimaryNameSetToNull(): void
+	{
+		$config = new SwaggerConfig();
+		$config->setSpecUrlsPrimaryName('API v1');
+		$config->setSpecUrlsPrimaryName(null);
+		Assert::null($config->getSpecUrlsPrimaryName());
+	}
+
 	public function testDocExpansionValues(): void
 	{
 		$config = new SwaggerConfig();

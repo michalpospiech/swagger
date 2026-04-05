@@ -191,7 +191,7 @@ swagger:
 ";
 		Assert::exception(function () use ($neonConfig): void {
 			$this->buildContainer($neonConfig);
-		}, \Nette\InvalidStateException::class, 'swagger.ui.specUrl must be set when openapi.enabled is false and ui.enabled is true.%a%');
+		}, \Nette\InvalidStateException::class, 'swagger.ui.specUrl or swagger.ui.specUrls must be set when openapi.enabled is false and ui.enabled is true.%a%');
 	}
 
 	public function testSpecUrlNullByDefault(): void
@@ -319,6 +319,95 @@ swagger:
 		$config = $container->getByType(SwaggerConfig::class);
 
 		Assert::null($config->getCustomCss());
+	}
+
+	public function testSpecUrlsAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    ui:
+        specUrls:
+            - url: 'https://api1.example.com/openapi.json'
+              name: 'API v1'
+            - url: 'https://api2.example.com/openapi.json'
+              name: 'API v2'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same([
+			['url' => 'https://api1.example.com/openapi.json', 'name' => 'API v1'],
+			['url' => 'https://api2.example.com/openapi.json', 'name' => 'API v2'],
+		], $config->getSpecUrls());
+	}
+
+	public function testSpecUrlsPrimaryNameAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    ui:
+        specUrls:
+            - url: 'https://api1.example.com/openapi.json'
+              name: 'API v1'
+        specUrlsPrimaryName: 'API v1'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('API v1', $config->getSpecUrlsPrimaryName());
+	}
+
+	public function testSpecUrlAndSpecUrlsMutuallyExclusive(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    ui:
+        specUrl: 'https://api.example.com/openapi.json'
+        specUrls:
+            - url: 'https://api1.example.com/openapi.json'
+              name: 'API v1'
+";
+		Assert::exception(function () use ($neonConfig): void {
+			$this->buildContainer($neonConfig);
+		}, \Nette\InvalidStateException::class, 'swagger.ui.specUrl and swagger.ui.specUrls are mutually exclusive.%a%');
+	}
+
+	public function testUiOnlyWithSpecUrlsValid(): void
+	{
+		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-ui-only-multi.neon');
+		$container = $this->buildContainer($neonConfig);
+
+		Assert::type(SwaggerConfig::class, $container->getByType(SwaggerConfig::class));
+		Assert::type(UiRenderer::class, $container->getByType(UiRenderer::class));
+		Assert::count(0, $container->findByType(SpecGenerator::class));
+
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+		Assert::count(2, $config->getSpecUrls());
+		Assert::same('API v1', $config->getSpecUrlsPrimaryName());
+	}
+
+	public function testSpecUrlsNullByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::null($config->getSpecUrls());
+		Assert::null($config->getSpecUrlsPrimaryName());
 	}
 
 	public function testPresenterNotRegisteredWhenUiDisabled(): void

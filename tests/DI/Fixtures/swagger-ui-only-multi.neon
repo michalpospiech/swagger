@@ -1,0 +1,13 @@
+swagger:
+    scanPaths:
+        - /tmp/swagger-test-src
+    cacheEnabled: false
+    openapi:
+        enabled: false
+    ui:
+        specUrls:
+            - url: 'https://api1.example.com/openapi.json'
+              name: 'API v1'
+            - url: 'https://api2.example.com/openapi.json'
+              name: 'API v2'
+        specUrlsPrimaryName: 'API v1'

@@ -143,6 +143,48 @@ class UiRendererTest extends TestCase
 		Assert::notContains('<style>', $html);
 	}
 
+	public function testRenderWithSpecUrlsContainsUrlsArray(): void
+	{
+		$this->config->setSpecUrls([
+			['url' => 'https://api1.example.com/spec.json', 'name' => 'API v1'],
+			['url' => 'https://api2.example.com/spec.json', 'name' => 'API v2'],
+		]);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('"urls":', $html);
+		Assert::contains('https://api1.example.com/spec.json', $html);
+		Assert::contains('https://api2.example.com/spec.json', $html);
+		// The top-level config should not have a standalone "url" key (only inside urls array objects)
+		$configJson = str_replace(' ', '', $html);
+		Assert::notContains('"url":"/api/spec.json"', $configJson);
+	}
+
+	public function testRenderWithSpecUrlsContainsPrimaryName(): void
+	{
+		$this->config->setSpecUrls([
+			['url' => 'https://api1.example.com/spec.json', 'name' => 'API v1'],
+			['url' => 'https://api2.example.com/spec.json', 'name' => 'API v2'],
+		]);
+		$this->config->setSpecUrlsPrimaryName('API v1');
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('"urls.primaryName": "API v1"', $html);
+	}
+
+	public function testRenderWithSpecUrlsNoPrimaryName(): void
+	{
+		$this->config->setSpecUrls([
+			['url' => 'https://api1.example.com/spec.json', 'name' => 'API v1'],
+		]);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('urls.primaryName', $html);
+	}
+
+	public function testRenderWithoutSpecUrlsFallsBackToSingleUrl(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('"url":', $html);
+		Assert::notContains('"urls":', $html);
+	}
+
 	public function testRenderWorksWithoutSpecGenerator(): void
 	{
 		// MOD-02: no SpecGenerator needed
