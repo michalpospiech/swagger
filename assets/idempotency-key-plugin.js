@@ -50,7 +50,6 @@
 		'  white-space: nowrap;',
 		'  overflow: hidden;',
 		'  text-align: right;',
-		'  padding-left: 12px;',
 		'  font-size: 13px;',
 		'  font-weight: bold;',
 		'}',
