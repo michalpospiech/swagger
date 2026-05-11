@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+---
+
+## [1.3.0] - 2026-05-11
+
 ### Added
 - `SwaggerConfig::setCustomJs()` / `getCustomJs()` - optional inline `<script>` block injected into the Swagger UI page `<head>` (raw JS, no escaping)
 - `SwaggerConfig::setUiPlugins()` / `getUiPlugins()` - list of raw JS identifiers appended to SwaggerUIBundle `plugins:[...]` (after the default `DownloadUrl`)
@@ -182,6 +186,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[1.3.0]: https://bitbucket.org/esportscz/swagger/src/1.3.0
 [1.2.0]: https://bitbucket.org/esportscz/swagger/src/1.2.0
 [1.1.1]: https://bitbucket.org/esportscz/swagger/src/1.1.1
 [1.1.0]: https://bitbucket.org/esportscz/swagger/src/1.1.0
