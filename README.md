@@ -106,6 +106,32 @@ swagger:
             margin-bottom: 0.5em;
         }
 
+    # Custom JS injected as inline <script> block in <head> (default: null)
+    # ⚠️ Raw JS — see "Security note: raw JS in config" below.
+    # customJs: |
+    #     window.MyHelper = function() { /* ... */ };
+
+    # Swagger UI plugins appended to plugins:[...] as raw JS identifiers (default: [])
+    # Each entry is a JS expression that must evaluate to a Swagger UI plugin
+    # (already defined in window/global scope via customJs or external <script>).
+    # uiPlugins:
+    #     - window.MyHelper
+
+    # SwaggerUIBundle request/response/onComplete hooks as raw JS function literals
+    # (default: null). Injected into the third Object.assign(...) argument so they
+    # override any value coming from the JSON config.
+    # requestInterceptor: |
+    #     function(req) { return req; }
+    # responseInterceptor: |
+    #     function(res) { return res; }
+    # onComplete: |
+    #     function() { console.log('Swagger UI ready'); }
+
+    # Built-in Idempotency-Key plugin (default: false). When true, the package
+    # serves assets/idempotency-key-plugin.js and activates it automatically —
+    # adds silent auto-gen + topbar "Regenerate Idempotency-Key" button.
+    idempotencyKeyPlugin: false
+
     # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
     # Merged on top of the typed options above - uiOptions win on conflict
     uiOptions:
@@ -159,6 +185,12 @@ swagger:
 | `tryItOut` | `bool` | `true` | Enable Try It Out |
 | `docExpansion` | `none\|list\|full` | `list` | Initial expansion state |
 | `customCss` | `string\|null` | `null` | Custom CSS injected as inline `<style>` block |
+| `customJs` | `string\|null` | `null` | Custom JS injected as inline `<script>` block in `<head>` (raw JS) |
+| `uiPlugins` | `string[]` | `[]` | Raw JS identifiers appended to SwaggerUIBundle `plugins:[...]` |
+| `requestInterceptor` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `requestInterceptor` hook |
+| `responseInterceptor` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `responseInterceptor` hook |
+| `onComplete` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `onComplete` hook |
+| `idempotencyKeyPlugin` | `bool` | `false` | Enable bundled Idempotency-Key plugin (auto-gen + topbar button) |
 | `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
 | `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
 | `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
@@ -427,6 +459,95 @@ Inject custom CSS as an inline `<style>` block in the Swagger UI page head. Usef
 $config->setCustomCss('.swagger-ui .markdown li { margin-bottom: 0.5em; }');
 ```
 
+### `setCustomJs(?string $js): self`
+
+Inject custom JavaScript as an inline `<script>` block in the Swagger UI page `<head>`, executed **before** the SwaggerUIBundle init script. Useful for defining global plugins, helpers, or globals that the SwaggerUIBundle config later references (see `setUiPlugins()`).
+
+- **Default:** `null` (no inline script)
+- ⚠️ **Raw JS** — see "Security note: raw JS in config" below.
+
+```php
+$config->setCustomJs('window.MyHelper = function() { /* ... */ };');
+```
+
+### `setUiPlugins(array $plugins): self`
+
+List of raw JS identifiers appended to SwaggerUIBundle's `plugins:[...]` array, after the default `SwaggerUIBundle.plugins.DownloadUrl`. Each entry must be a JS expression that evaluates to a Swagger UI plugin at runtime — typically a global declared via `setCustomJs()` or an external script.
+
+- **Default:** `[]`
+- ⚠️ **Raw JS** — values are emitted verbatim (no escaping).
+
+```php
+$config->setUiPlugins([
+    'window.MyHelperPlugin',
+    'SomeNamespace.AnotherPlugin',
+]);
+```
+
+### `setRequestInterceptor(?string $js): self`
+
+Raw JS function literal for SwaggerUIBundle's `requestInterceptor` hook. Called before every outgoing Try-it-out request — receives the request object, returns it (optionally mutated).
+
+- **Default:** `null`
+- ⚠️ **Raw JS** — emitted as-is into the SwaggerUIBundle constructor.
+
+```php
+$config->setRequestInterceptor(<<<'JS'
+function(req) {
+    req.headers['X-Trace-Id'] = crypto.randomUUID();
+    return req;
+}
+JS);
+```
+
+### `setResponseInterceptor(?string $js): self`
+
+Raw JS function literal for SwaggerUIBundle's `responseInterceptor` hook. Called for every response — receives the response object, returns it (optionally mutated).
+
+- **Default:** `null`
+- ⚠️ **Raw JS**
+
+```php
+$config->setResponseInterceptor('function(res) { console.log(res.status); return res; }');
+```
+
+### `setOnComplete(?string $js): self`
+
+Raw JS function literal for SwaggerUIBundle's `onComplete` hook. Called once Swagger UI has finished loading the spec.
+
+- **Default:** `null`
+- ⚠️ **Raw JS**
+
+```php
+$config->setOnComplete('function() { console.log("Swagger UI ready"); }');
+```
+
+### `setIdempotencyKeyPluginEnabled(bool $value): self`
+
+Enable the built-in Idempotency-Key plugin bundled with this package (`assets/idempotency-key-plugin.js`). When enabled:
+
+1. The plugin file is served at `{routePrefix}/assets/idempotency-key-plugin.js` (transparent — same asset route as Swagger UI vendor files).
+2. A `<script src="…">` tag is injected into the page `<head>` so the global `window.SwaggerIdempotencyKeyPlugin` is loaded before SwaggerUIBundle starts.
+3. The plugin is automatically appended to `plugins:[...]`.
+
+Features:
+- **Silent auto-gen:** every outgoing request whose `Idempotency-Key` header is present but blank gets a fresh UUID via `crypto.randomUUID()` in the `preFetch` hook.
+- **Topbar refresh button** ("🔑 Regenerate Idempotency-Key") — writes a new UUID into every Try-it-out parameter named `Idempotency-Key` via the Swagger UI Redux store, so values survive component re-renders.
+
+- **Default:** `false`
+
+```php
+$config->setIdempotencyKeyPluginEnabled(true);
+```
+
+## Security note: raw JS in config
+
+The keys `customJs`, `uiPlugins`, `requestInterceptor`, `responseInterceptor`, and `onComplete` accept **raw JavaScript** that is emitted verbatim into the rendered Swagger UI HTML — no escaping, no sanitisation.
+
+This is intentional: they are developer-controlled configuration (PHP / NEON), not user input. The threat model is "the app operator writes the config".
+
+**Never pass user-supplied data (request parameters, database values, etc.) into these keys.** Doing so trivially yields stored XSS on the Swagger UI page.
+
 ### `setUiOptions(array $options): self`
 
 Pass arbitrary `SwaggerUIBundle` options as a key-value array. These are merged on top of the typed setters, so `uiOptions` values take precedence.
@@ -492,6 +613,59 @@ Enable or disable the Swagger UI module. When disabled, `UiRenderer` and `AssetL
 
 ```php
 $config->setUiEnabled(false); // generator-only mode
+```
+
+## Recipes
+
+### Idempotency-Key auto-generation
+
+Use case: APIs that accept an `Idempotency-Key` request header want Try-it-out
+to send a fresh UUID per request without forcing the user to type one.
+
+**Easy mode** — flip on the bundled plugin (silent auto-gen + a topbar
+"🔑 Regenerate Idempotency-Key" button that writes a fresh UUID into every
+visible Try-it-out field):
+
+```neon
+swagger:
+    idempotencyKeyPlugin: true
+```
+
+**Silent-only mode** — no UI button, just fill in blank values before the
+request leaves the browser:
+
+```neon
+swagger:
+    requestInterceptor: |
+        function(req) {
+            if (req.headers && 'Idempotency-Key' in req.headers) {
+                var v = req.headers['Idempotency-Key'];
+                if (!v || ('' + v).trim() === '') {
+                    req.headers['Idempotency-Key'] = crypto.randomUUID();
+                }
+            }
+            return req;
+        }
+```
+
+**Custom plugin** — ship your own Swagger UI plugin via `customJs` and
+register it through `uiPlugins`:
+
+```neon
+swagger:
+    customJs: |
+        window.MyOrgIdempotencyKeyPlugin = function() {
+            return {
+                fn: {
+                    preFetch: function(req) {
+                        // your custom logic
+                        return req;
+                    }
+                }
+            };
+        };
+    uiPlugins:
+        - window.MyOrgIdempotencyKeyPlugin
 ```
 
 ## OpenAPI Annotations

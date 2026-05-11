@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- `SwaggerConfig::setCustomJs()` / `getCustomJs()` - optional inline `<script>` block injected into the Swagger UI page `<head>` (raw JS, no escaping)
+- `SwaggerConfig::setUiPlugins()` / `getUiPlugins()` - list of raw JS identifiers appended to SwaggerUIBundle `plugins:[...]` (after the default `DownloadUrl`)
+- `SwaggerConfig::setRequestInterceptor()` / `getRequestInterceptor()` - raw JS function literal for SwaggerUIBundle `requestInterceptor` hook
+- `SwaggerConfig::setResponseInterceptor()` / `getResponseInterceptor()` - raw JS function literal for SwaggerUIBundle `responseInterceptor` hook
+- `SwaggerConfig::setOnComplete()` / `getOnComplete()` - raw JS function literal for SwaggerUIBundle `onComplete` hook
+- `SwaggerConfig::setIdempotencyKeyPluginEnabled()` / `isIdempotencyKeyPluginEnabled()` - opt-in flag for the bundled Idempotency-Key plugin
+- `customJs`, `uiPlugins`, `requestInterceptor`, `responseInterceptor`, `onComplete`, `idempotencyKeyPlugin` NEON configuration keys in `SwaggerExtension`
+- `UiRenderer` emits the three hooks as the **third** argument of `Object.assign(...)` so they override values coming from the JSON config; emitted only when at least one hook is set, otherwise the rendered HTML is byte-for-byte identical to the previous output (backward compat)
+- `UiRenderer` renders `<script>` block in `<head>` for `customJs` and appends `uiPlugins` entries to the `plugins:[...]` array as raw JS identifiers
+- Bundled `assets/idempotency-key-plugin.js` - Swagger UI plugin with silent `preFetch` auto-gen (fills blank `Idempotency-Key` headers with `crypto.randomUUID()`) and a topbar "🔑 Regenerate Idempotency-Key" button that writes a fresh UUID into every visible Try-it-out parameter named `Idempotency-Key` via the Swagger UI Redux store (`changeParamByIdentity`)
+- `AssetLocator::getAssetPath()` now resolves filenames against a local `assets/` directory inside the package first, falling back to the vendor `swagger-api/swagger-ui/dist/` directory - lets the package ship its own static assets through the existing `{routePrefix}/assets/<file>` route
+- `DefaultPresenter::actionUi()` injects `<script src="…/assets/idempotency-key-plugin.js">` and a `window.SwaggerIdempotencyKeyPlugin` entry in `plugins:[...]` when `idempotencyKeyPlugin: true`
+
+### Security
+- New raw-JS config keys (`customJs`, `uiPlugins`, `requestInterceptor`, `responseInterceptor`, `onComplete`) are emitted verbatim into the rendered Swagger UI HTML - no escaping. They are developer-controlled configuration only; **never pass user-supplied data** into these keys. See "Security note: raw JS in config" in README.
+
 ---
 
 ## [1.2.0] - 2026-04-05

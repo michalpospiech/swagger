@@ -54,12 +54,21 @@ class DefaultPresenter extends Presenter
 			$specUrl = $this->link(':Swagger:Default:specJson');
 		}
 
+		$idempotencyKeyPluginUrl = null;
+		if ($this->config->isIdempotencyKeyPluginEnabled()) {
+			$idempotencyKeyPluginUrl = $this->link(
+				':Swagger:Default:asset',
+				['file' => 'idempotency-key-plugin.js']
+			);
+		}
+
 		$html = $this->renderer->render(
 			$this->config,
 			$specUrl,
 			$cssUrl,
 			$jsUrl,
-			$standaloneJsUrl
+			$standaloneJsUrl,
+			$idempotencyKeyPluginUrl
 		);
 
 		$this->sendResponse(new TextResponse($html));

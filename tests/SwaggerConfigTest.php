@@ -148,6 +148,91 @@ class SwaggerConfigTest extends TestCase
 		}
 	}
 
+	public function testCustomJsDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getCustomJs());
+	}
+
+	public function testCustomJsSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$js = 'window.foo = function() { return 1; };';
+		Assert::same($config, $config->setCustomJs($js));
+		Assert::same($js, $config->getCustomJs());
+	}
+
+	public function testUiPluginsDefaultEmptyArray(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::same([], $config->getUiPlugins());
+	}
+
+	public function testUiPluginsSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$plugins = ['MyApp.PluginA', 'MyApp.PluginB'];
+		Assert::same($config, $config->setUiPlugins($plugins));
+		Assert::same($plugins, $config->getUiPlugins());
+	}
+
+	public function testRequestInterceptorDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getRequestInterceptor());
+	}
+
+	public function testRequestInterceptorSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$js = 'function(req) { return req; }';
+		Assert::same($config, $config->setRequestInterceptor($js));
+		Assert::same($js, $config->getRequestInterceptor());
+	}
+
+	public function testResponseInterceptorDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getResponseInterceptor());
+	}
+
+	public function testResponseInterceptorSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$js = 'function(res) { return res; }';
+		Assert::same($config, $config->setResponseInterceptor($js));
+		Assert::same($js, $config->getResponseInterceptor());
+	}
+
+	public function testOnCompleteDefaultNull(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::null($config->getOnComplete());
+	}
+
+	public function testOnCompleteSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$js = 'function() { console.log("ready"); }';
+		Assert::same($config, $config->setOnComplete($js));
+		Assert::same($js, $config->getOnComplete());
+	}
+
+	public function testIdempotencyKeyPluginDefaultFalse(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::false($config->isIdempotencyKeyPluginEnabled());
+	}
+
+	public function testIdempotencyKeyPluginSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::same($config, $config->setIdempotencyKeyPluginEnabled(true));
+		Assert::true($config->isIdempotencyKeyPluginEnabled());
+		$config->setIdempotencyKeyPluginEnabled(false);
+		Assert::false($config->isIdempotencyKeyPluginEnabled());
+	}
+
 }
 
 (new SwaggerConfigTest())->run();

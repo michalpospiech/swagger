@@ -194,6 +194,110 @@ class UiRendererTest extends TestCase
 		Assert::contains('https://external.example.com/openapi.json', $html);
 	}
 
+	public function testRenderContainsCustomJsScriptWhenSet(): void
+	{
+		$js = 'window.foo = function() { return 1; };';
+		$this->config->setCustomJs($js);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('<script>' . $js . '</script>', $html);
+	}
+
+	public function testRenderNoCustomJsScriptWhenNull(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		// no inline <script>...</script> block other than the SwaggerUIBundle init script
+		Assert::notContains('<script>window', $html);
+	}
+
+	public function testRenderNoCustomJsScriptWhenEmpty(): void
+	{
+		$this->config->setCustomJs('');
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('<script></script>', $html);
+	}
+
+	public function testRenderContainsUiPluginsInPluginsArray(): void
+	{
+		$this->config->setUiPlugins(['MyApp.PluginA', 'MyApp.PluginB']);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('SwaggerUIBundle.plugins.DownloadUrl', $html);
+		Assert::contains('MyApp.PluginA', $html);
+		Assert::contains('MyApp.PluginB', $html);
+	}
+
+	public function testRenderDefaultPluginsArrayBackwardCompat(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		// no extras → plugins: [ SwaggerUIBundle.plugins.DownloadUrl ]
+		Assert::contains("plugins: [\n          SwaggerUIBundle.plugins.DownloadUrl\n        ]", $html);
+	}
+
+	public function testRenderContainsRequestInterceptorInThirdArg(): void
+	{
+		$js = 'function(req) { return req; }';
+		$this->config->setRequestInterceptor($js);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('requestInterceptor: ' . $js, $html);
+	}
+
+	public function testRenderContainsResponseInterceptorInThirdArg(): void
+	{
+		$js = 'function(res) { return res; }';
+		$this->config->setResponseInterceptor($js);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('responseInterceptor: ' . $js, $html);
+	}
+
+	public function testRenderContainsOnCompleteInThirdArg(): void
+	{
+		$js = 'function() { console.log("ready"); }';
+		$this->config->setOnComplete($js);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('onComplete: ' . $js, $html);
+	}
+
+	public function testRenderNoThirdArgWhenNoHooks(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		// SwaggerUIBundle init must end with `}, {configJson}));` — no extra `, {` for hooks
+		Assert::notContains('requestInterceptor:', $html);
+		Assert::notContains('responseInterceptor:', $html);
+		Assert::notContains('onComplete:', $html);
+	}
+
+	public function testRenderIdempotencyPluginScriptAndEntryWhenEnabled(): void
+	{
+		$this->config->setIdempotencyKeyPluginEnabled(true);
+		$html = $this->renderer->render(
+			$this->config,
+			'/api/spec.json',
+			'/c.css',
+			'/b.js',
+			'/s.js',
+			'/swagger/assets/idempotency-key-plugin.js'
+		);
+		Assert::contains('<script src="/swagger/assets/idempotency-key-plugin.js"', $html);
+		Assert::contains('window.SwaggerIdempotencyKeyPlugin', $html);
+	}
+
+	public function testRenderNoIdempotencyPluginScriptWhenNoUrl(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('idempotency-key-plugin.js', $html);
+		Assert::notContains('window.SwaggerIdempotencyKeyPlugin', $html);
+	}
+
+	public function testRenderAllHooksTogether(): void
+	{
+		$this->config->setRequestInterceptor('function(r){return r;}');
+		$this->config->setResponseInterceptor('function(r){return r;}');
+		$this->config->setOnComplete('function(){}');
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::contains('requestInterceptor:', $html);
+		Assert::contains('responseInterceptor:', $html);
+		Assert::contains('onComplete:', $html);
+	}
+
 }
 
 (new UiRendererTest())->run();

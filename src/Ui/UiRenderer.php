@@ -6,6 +6,7 @@ use eSportsCZ\Swagger\SwaggerConfig;
 use function array_merge;
 use function count;
 use function htmlspecialchars;
+use function implode;
 use function json_encode;
 use const ENT_QUOTES;
 use const JSON_PRETTY_PRINT;
@@ -19,7 +20,8 @@ final class UiRenderer
 		string $specUrl,
 		string $cssUrl,
 		string $jsUrl,
-		string $standaloneJsUrl
+		string $standaloneJsUrl,
+		?string $idempotencyKeyPluginUrl = null
 	): string
 	{
 		$uiConfig = $this->buildUiConfig($config, $specUrl);
@@ -33,13 +35,29 @@ final class UiRenderer
 			$customCssHtml = "\n    <style>{$customCss}</style>";
 		}
 
+		$customJsHtml = '';
+		$customJs = $config->getCustomJs();
+
+		if ($customJs !== null && $customJs !== '') {
+			$customJsHtml = "\n    <script>{$customJs}</script>";
+		}
+
+		$pluginScriptHtml = '';
+
+		if ($idempotencyKeyPluginUrl !== null) {
+			$pluginScriptHtml = "\n    <script src=\"{$idempotencyKeyPluginUrl}\" charset=\"UTF-8\"></script>";
+		}
+
+		$pluginsJs = $this->renderPluginsArray($config);
+		$hooksJs = $this->renderHooksObject($config);
+
 		return <<<HTML
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <title>{$title}</title>
-    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />{$customCssHtml}
+    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />{$customCssHtml}{$customJsHtml}{$pluginScriptHtml}
   </head>
   <body style="margin: 0;">
     <div id="swagger-ui"></div>
@@ -52,10 +70,10 @@ final class UiRenderer
           SwaggerUIStandalonePreset
         ],
         plugins: [
-          SwaggerUIBundle.plugins.DownloadUrl
+          {$pluginsJs}
         ],
         layout: "StandaloneLayout"
-      }, {$configJson}));
+      }, {$configJson}{$hooksJs}));
     </script>
   </body>
 </html>
@@ -90,6 +108,47 @@ HTML;
 
 		// D-09: uiOptions override typed setters; array_merge so uiOptions win
 		return array_merge($base, $config->getUiOptions());
+	}
+
+	private function renderPluginsArray(SwaggerConfig $config): string
+	{
+		$plugins = ['SwaggerUIBundle.plugins.DownloadUrl'];
+
+		foreach ($config->getUiPlugins() as $plugin) {
+			$plugins[] = $plugin;
+		}
+
+		if ($config->isIdempotencyKeyPluginEnabled()) {
+			$plugins[] = 'window.SwaggerIdempotencyKeyPlugin';
+		}
+
+		return implode(",\n          ", $plugins);
+	}
+
+	private function renderHooksObject(SwaggerConfig $config): string
+	{
+		$hooks = [];
+		$requestInterceptor = $config->getRequestInterceptor();
+		$responseInterceptor = $config->getResponseInterceptor();
+		$onComplete = $config->getOnComplete();
+
+		if ($requestInterceptor !== null && $requestInterceptor !== '') {
+			$hooks[] = "requestInterceptor: {$requestInterceptor}";
+		}
+
+		if ($responseInterceptor !== null && $responseInterceptor !== '') {
+			$hooks[] = "responseInterceptor: {$responseInterceptor}";
+		}
+
+		if ($onComplete !== null && $onComplete !== '') {
+			$hooks[] = "onComplete: {$onComplete}";
+		}
+
+		if (count($hooks) === 0) {
+			return '';
+		}
+
+		return ", {\n        " . implode(",\n        ", $hooks) . "\n      }";
 	}
 
 }

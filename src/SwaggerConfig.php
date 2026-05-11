@@ -56,6 +56,24 @@ class SwaggerConfig
 	/** @var string|null */
 	private $customCss = null;
 
+	/** @var string|null */
+	private $customJs = null;
+
+	/** @var array<string> */
+	private $uiPlugins = [];
+
+	/** @var string|null */
+	private $requestInterceptor = null;
+
+	/** @var string|null */
+	private $responseInterceptor = null;
+
+	/** @var string|null */
+	private $onComplete = null;
+
+	/** @var bool */
+	private $idempotencyKeyPluginEnabled = false;
+
 	/**
 	 * @param array<string> $paths
 	 */
@@ -282,6 +300,84 @@ class SwaggerConfig
 	public function getCustomCss(): ?string
 	{
 		return $this->customCss;
+	}
+
+	public function setCustomJs(?string $js): self
+	{
+		$this->customJs = $js;
+
+		return $this;
+	}
+
+	public function getCustomJs(): ?string
+	{
+		return $this->customJs;
+	}
+
+	/**
+	 * @param array<string> $plugins
+	 */
+	public function setUiPlugins(array $plugins): self
+	{
+		$this->uiPlugins = $plugins;
+
+		return $this;
+	}
+
+	/**
+	 * @return array<string>
+	 */
+	public function getUiPlugins(): array
+	{
+		return $this->uiPlugins;
+	}
+
+	public function setRequestInterceptor(?string $js): self
+	{
+		$this->requestInterceptor = $js;
+
+		return $this;
+	}
+
+	public function getRequestInterceptor(): ?string
+	{
+		return $this->requestInterceptor;
+	}
+
+	public function setResponseInterceptor(?string $js): self
+	{
+		$this->responseInterceptor = $js;
+
+		return $this;
+	}
+
+	public function getResponseInterceptor(): ?string
+	{
+		return $this->responseInterceptor;
+	}
+
+	public function setOnComplete(?string $js): self
+	{
+		$this->onComplete = $js;
+
+		return $this;
+	}
+
+	public function getOnComplete(): ?string
+	{
+		return $this->onComplete;
+	}
+
+	public function setIdempotencyKeyPluginEnabled(bool $value): self
+	{
+		$this->idempotencyKeyPluginEnabled = $value;
+
+		return $this;
+	}
+
+	public function isIdempotencyKeyPluginEnabled(): bool
+	{
+		return $this->idempotencyKeyPluginEnabled;
 	}
 
 }

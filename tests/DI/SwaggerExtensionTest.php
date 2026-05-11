@@ -418,6 +418,140 @@ swagger:
 		Assert::count(0, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
 	}
 
+	public function testCustomJsAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    customJs: 'window.foo = 1;'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('window.foo = 1;', $config->getCustomJs());
+	}
+
+	public function testCustomJsNullByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::null($config->getCustomJs());
+	}
+
+	public function testUiPluginsAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    uiPlugins:
+        - MyApp.PluginA
+        - MyApp.PluginB
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same(['MyApp.PluginA', 'MyApp.PluginB'], $config->getUiPlugins());
+	}
+
+	public function testUiPluginsEmptyByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same([], $config->getUiPlugins());
+	}
+
+	public function testRequestInterceptorAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    requestInterceptor: 'function(req) { return req; }'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('function(req) { return req; }', $config->getRequestInterceptor());
+	}
+
+	public function testResponseInterceptorAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    responseInterceptor: 'function(res) { return res; }'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('function(res) { return res; }', $config->getResponseInterceptor());
+	}
+
+	public function testOnCompleteAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    onComplete: 'function() { console.log(1); }'
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::same('function() { console.log(1); }', $config->getOnComplete());
+	}
+
+	public function testIdempotencyKeyPluginAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    idempotencyKeyPlugin: true
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::true($config->isIdempotencyKeyPluginEnabled());
+	}
+
+	public function testIdempotencyKeyPluginDisabledByDefault(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::false($config->isIdempotencyKeyPluginEnabled());
+	}
+
 }
 
 (new SwaggerExtensionTest)->run();

@@ -49,6 +49,12 @@ class SwaggerExtension extends CompilerExtension
 			'docExpansion' => Expect::anyOf('none', 'list', 'full')->default('list'),
 			'uiOptions' => Expect::array()->default([]),
 			'customCss' => Expect::string()->nullable()->default(null),
+			'customJs' => Expect::string()->nullable()->default(null),
+			'uiPlugins' => Expect::listOf('string')->default([]),
+			'requestInterceptor' => Expect::string()->nullable()->default(null),
+			'responseInterceptor' => Expect::string()->nullable()->default(null),
+			'onComplete' => Expect::string()->nullable()->default(null),
+			'idempotencyKeyPlugin' => Expect::bool()->default(false),
 			'routePrefix' => Expect::string()->default('/swagger'),
 			'openapi' => Expect::structure([
 				'enabled' => Expect::bool()->default(true),
@@ -114,6 +120,30 @@ class SwaggerExtension extends CompilerExtension
 
 		if ($config->customCss !== null) {
 			$configDef->addSetup('setCustomCss', [$config->customCss]);
+		}
+
+		if ($config->customJs !== null) {
+			$configDef->addSetup('setCustomJs', [$config->customJs]);
+		}
+
+		if (count($config->uiPlugins) > 0) {
+			$configDef->addSetup('setUiPlugins', [$config->uiPlugins]);
+		}
+
+		if ($config->requestInterceptor !== null) {
+			$configDef->addSetup('setRequestInterceptor', [$config->requestInterceptor]);
+		}
+
+		if ($config->responseInterceptor !== null) {
+			$configDef->addSetup('setResponseInterceptor', [$config->responseInterceptor]);
+		}
+
+		if ($config->onComplete !== null) {
+			$configDef->addSetup('setOnComplete', [$config->onComplete]);
+		}
+
+		if ($config->idempotencyKeyPlugin) {
+			$configDef->addSetup('setIdempotencyKeyPluginEnabled', [true]);
 		}
 
 		if ($config->ui->specUrl !== null) {

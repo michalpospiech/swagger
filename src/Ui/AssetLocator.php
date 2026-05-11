@@ -7,6 +7,7 @@ use ReflectionClass;
 use function class_exists;
 use function dirname;
 use function getcwd;
+use function is_file;
 use function pathinfo;
 use function strtolower;
 use const PATHINFO_EXTENSION;
@@ -30,7 +31,18 @@ final class AssetLocator
 
 	public function getAssetPath(string $filename): string
 	{
+		$local = $this->getPackageAssetsDir() . '/' . $filename;
+
+		if (is_file($local)) {
+			return $local;
+		}
+
 		return $this->getDistPath() . '/' . $filename;
+	}
+
+	public function getPackageAssetsDir(): string
+	{
+		return dirname(__DIR__, 2) . '/assets';
 	}
 
 	public function getContentType(string $filename): string
