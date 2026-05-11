@@ -233,6 +233,35 @@ class SwaggerConfigTest extends TestCase
 		Assert::false($config->isIdempotencyKeyPluginEnabled());
 	}
 
+	public function testIdempotencyKeyPluginParamNamesDefault(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::same(['Idempotency-Key'], $config->getIdempotencyKeyPluginParamNames());
+	}
+
+	public function testIdempotencyKeyPluginParamNamesSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		$names = ['Idempotency-Key', 'X-Idempotency-Key', 'Request-Id'];
+		Assert::same($config, $config->setIdempotencyKeyPluginParamNames($names));
+		Assert::same($names, $config->getIdempotencyKeyPluginParamNames());
+	}
+
+	public function testIdempotencyKeyPluginCaseInsensitiveDefaultFalse(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::false($config->isIdempotencyKeyPluginCaseInsensitive());
+	}
+
+	public function testIdempotencyKeyPluginCaseInsensitiveSetterGetter(): void
+	{
+		$config = new SwaggerConfig();
+		Assert::same($config, $config->setIdempotencyKeyPluginCaseInsensitive(true));
+		Assert::true($config->isIdempotencyKeyPluginCaseInsensitive());
+		$config->setIdempotencyKeyPluginCaseInsensitive(false);
+		Assert::false($config->isIdempotencyKeyPluginCaseInsensitive());
+	}
+
 }
 
 (new SwaggerConfigTest())->run();

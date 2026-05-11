@@ -74,6 +74,37 @@
 		(document.head || document.documentElement).appendChild(style);
 	}
 
+	function readOptions() {
+		var opts = (typeof window !== 'undefined' && window.SwaggerIdempotencyKeyPluginOptions) || {};
+		var names = Array.isArray(opts.paramNames) && opts.paramNames.length > 0
+			? opts.paramNames
+			: ['Idempotency-Key'];
+
+		return {
+			paramNames: names,
+			caseInsensitive: !!opts.caseInsensitive
+		};
+	}
+
+	function matchesParamName(name, options) {
+		if (typeof name !== 'string') {
+			return false;
+		}
+
+		if (options.caseInsensitive) {
+			var lower = name.toLowerCase();
+			for (var i = 0; i < options.paramNames.length; i++) {
+				if (options.paramNames[i].toLowerCase() === lower) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return options.paramNames.indexOf(name) !== -1;
+	}
+
 	function generateUuid() {
 		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 			return crypto.randomUUID();
@@ -101,6 +132,8 @@
 			return;
 		}
 
+		var options = readOptions();
+
 		operations.forEach(function (op) {
 			var path = op.get('path');
 			var method = op.get('method');
@@ -117,7 +150,7 @@
 			}
 
 			parameters.forEach(function (param) {
-				if (param && typeof param.get === 'function' && param.get('name') === 'Idempotency-Key') {
+				if (param && typeof param.get === 'function' && matchesParamName(param.get('name'), options)) {
 					system.specActions.changeParamByIdentity(
 						system.Im.List([path, method]),
 						param,
@@ -133,11 +166,17 @@
 		return {
 			fn: {
 				preFetch: function (req) {
-					if (req && req.headers && 'Idempotency-Key' in req.headers) {
-						if (isBlank(req.headers['Idempotency-Key'])) {
-							req.headers['Idempotency-Key'] = generateUuid();
-						}
+					if (!req || !req.headers) {
+						return req;
 					}
+
+					var options = readOptions();
+
+					Object.keys(req.headers).forEach(function (h) {
+						if (matchesParamName(h, options) && isBlank(req.headers[h])) {
+							req.headers[h] = generateUuid();
+						}
+					});
 
 					return req;
 				}

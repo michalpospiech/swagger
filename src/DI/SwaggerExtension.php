@@ -24,6 +24,7 @@ use function assert;
 use function class_exists;
 use function count;
 use function interface_exists;
+use function is_bool;
 use function key;
 use function reset;
 use function sys_get_temp_dir;
@@ -54,7 +55,14 @@ class SwaggerExtension extends CompilerExtension
 			'requestInterceptor' => Expect::string()->nullable()->default(null),
 			'responseInterceptor' => Expect::string()->nullable()->default(null),
 			'onComplete' => Expect::string()->nullable()->default(null),
-			'idempotencyKeyPlugin' => Expect::bool()->default(false),
+			'idempotencyKeyPlugin' => Expect::anyOf(
+				Expect::bool(),
+				Expect::structure([
+					'enabled' => Expect::bool()->default(true),
+					'paramNames' => Expect::listOf('string')->default(['Idempotency-Key'])->mergeDefaults(false),
+					'caseInsensitive' => Expect::bool()->default(false),
+				])
+			)->default(false),
 			'routePrefix' => Expect::string()->default('/swagger'),
 			'openapi' => Expect::structure([
 				'enabled' => Expect::bool()->default(true),
@@ -142,8 +150,28 @@ class SwaggerExtension extends CompilerExtension
 			$configDef->addSetup('setOnComplete', [$config->onComplete]);
 		}
 
-		if ($config->idempotencyKeyPlugin) {
+		$ikp = $config->idempotencyKeyPlugin;
+
+		if (is_bool($ikp)) {
+			$ikpEnabled = $ikp;
+			$ikpParamNames = ['Idempotency-Key'];
+			$ikpCaseInsensitive = false;
+		} else {
+			$ikpEnabled = (bool) $ikp->enabled;
+			$ikpParamNames = $ikp->paramNames;
+			$ikpCaseInsensitive = (bool) $ikp->caseInsensitive;
+		}
+
+		if ($ikpEnabled) {
 			$configDef->addSetup('setIdempotencyKeyPluginEnabled', [true]);
+		}
+
+		if ($ikpParamNames !== ['Idempotency-Key']) {
+			$configDef->addSetup('setIdempotencyKeyPluginParamNames', [$ikpParamNames]);
+		}
+
+		if ($ikpCaseInsensitive) {
+			$configDef->addSetup('setIdempotencyKeyPluginCaseInsensitive', [true]);
 		}
 
 		if ($config->ui->specUrl !== null) {

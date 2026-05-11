@@ -130,7 +130,15 @@ swagger:
     # Built-in Idempotency-Key plugin (default: false). When true, the package
     # serves assets/idempotency-key-plugin.js and activates it automatically —
     # adds silent auto-gen + topbar "Regenerate Idempotency-Key" button.
+    # Accepts either a bool (shorthand for enabled: <bool> with defaults), or
+    # a structure customising which parameter / header names to target.
     idempotencyKeyPlugin: false
+    # idempotencyKeyPlugin:
+    #     enabled: true
+    #     paramNames:
+    #         - 'Idempotency-Key'
+    #         - 'X-Idempotency-Key'
+    #     caseInsensitive: true
 
     # Arbitrary SwaggerUIBundle options as key-value pairs (default: {})
     # Merged on top of the typed options above - uiOptions win on conflict
@@ -190,7 +198,7 @@ swagger:
 | `requestInterceptor` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `requestInterceptor` hook |
 | `responseInterceptor` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `responseInterceptor` hook |
 | `onComplete` | `string\|null` | `null` | Raw JS function literal — SwaggerUIBundle `onComplete` hook |
-| `idempotencyKeyPlugin` | `bool` | `false` | Enable bundled Idempotency-Key plugin (auto-gen + topbar button) |
+| `idempotencyKeyPlugin` | `bool\|structure` | `false` | Bundled Idempotency-Key plugin — bool shorthand or `{enabled, paramNames, caseInsensitive}` |
 | `uiOptions` | `array` | `[]` | Extra SwaggerUIBundle options |
 | `routePrefix` | `string` | `'/swagger'` | Route prefix for Nette router |
 | `openapi.enabled` | `bool` | `true` | Enable OpenAPI spec generation (SpecGenerator + cache) |
@@ -527,17 +535,64 @@ $config->setOnComplete('function() { console.log("Swagger UI ready"); }');
 Enable the built-in Idempotency-Key plugin bundled with this package (`assets/idempotency-key-plugin.js`). When enabled:
 
 1. The plugin file is served at `{routePrefix}/assets/idempotency-key-plugin.js` (transparent — same asset route as Swagger UI vendor files).
-2. A `<script src="…">` tag is injected into the page `<head>` so the global `window.SwaggerIdempotencyKeyPlugin` is loaded before SwaggerUIBundle starts.
-3. The plugin is automatically appended to `plugins:[...]`.
+2. An inline `<script>window.SwaggerIdempotencyKeyPluginOptions = {...};</script>` block is emitted with the plugin options (`paramNames`, `caseInsensitive`).
+3. A `<script src="…">` tag is injected into the page `<head>` so the global `window.SwaggerIdempotencyKeyPlugin` is loaded before SwaggerUIBundle starts.
+4. The plugin is automatically appended to `plugins:[...]`.
 
 Features:
-- **Silent auto-gen:** every outgoing request whose `Idempotency-Key` header is present but blank gets a fresh UUID via `crypto.randomUUID()` in the `preFetch` hook.
-- **Topbar refresh button** ("🔑 Regenerate Idempotency-Key") — writes a new UUID into every Try-it-out parameter named `Idempotency-Key` via the Swagger UI Redux store, so values survive component re-renders.
+- **Silent auto-gen:** every outgoing request whose targeted header is present but blank gets a fresh UUID via `crypto.randomUUID()` in the `preFetch` hook.
+- **Topbar refresh button** ("🔑 Regenerate Idempotency-Key", slides in from the right on hover) — writes a new UUID into every Try-it-out parameter whose name matches `paramNames` via the Swagger UI Redux store, so values survive component re-renders.
+
+Use `setIdempotencyKeyPluginParamNames()` and `setIdempotencyKeyPluginCaseInsensitive()` to customise which parameter / header names the plugin targets (default: exact match against `'Idempotency-Key'`).
 
 - **Default:** `false`
 
 ```php
 $config->setIdempotencyKeyPluginEnabled(true);
+```
+
+In NEON the same can be done via the `bool` shorthand or the full structure:
+
+```neon
+# Shorthand — enables with defaults (paramNames: ['Idempotency-Key'], case-sensitive)
+swagger:
+    idempotencyKeyPlugin: true
+
+# Structured — full customisation
+swagger:
+    idempotencyKeyPlugin:
+        enabled: true
+        paramNames:
+            - 'Idempotency-Key'
+            - 'X-Idempotency-Key'
+        caseInsensitive: true
+```
+
+### `setIdempotencyKeyPluginParamNames(array $names): self`
+
+List of parameter / header names the bundled Idempotency-Key plugin targets. Each entry is matched against:
+- request header keys inside the `preFetch` hook (silent auto-gen when blank),
+- Try-it-out parameter `name` values when the topbar refresh button is clicked.
+
+- **Default:** `['Idempotency-Key']`
+- **Match:** exact by default; case-insensitive when `setIdempotencyKeyPluginCaseInsensitive(true)` is set.
+
+```php
+$config->setIdempotencyKeyPluginParamNames([
+    'Idempotency-Key',
+    'X-Idempotency-Key',
+    'Request-Id',
+]);
+```
+
+### `setIdempotencyKeyPluginCaseInsensitive(bool $value): self`
+
+When `true`, the bundled Idempotency-Key plugin compares parameter / header names case-insensitively. Useful when client code emits headers in lowercase (`idempotency-key`) and the spec declares the parameter in canonical case.
+
+- **Default:** `false`
+
+```php
+$config->setIdempotencyKeyPluginCaseInsensitive(true);
 ```
 
 ## Security note: raw JS in config
@@ -629,6 +684,19 @@ visible Try-it-out field):
 ```neon
 swagger:
     idempotencyKeyPlugin: true
+```
+
+**Custom header name** — point the plugin at a non-default header name, or
+match multiple names case-insensitively:
+
+```neon
+swagger:
+    idempotencyKeyPlugin:
+        enabled: true
+        paramNames:
+            - 'Idempotency-Key'
+            - 'X-Idempotency-Key'
+        caseInsensitive: true
 ```
 
 **Silent-only mode** — no UI button, just fill in blank values before the

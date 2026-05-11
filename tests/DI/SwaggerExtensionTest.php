@@ -523,7 +523,7 @@ swagger:
 		Assert::same('function() { console.log(1); }', $config->getOnComplete());
 	}
 
-	public function testIdempotencyKeyPluginAppliedToConfig(): void
+	public function testIdempotencyKeyPluginBoolFormAppliedToConfig(): void
 	{
 		$neonConfig = "
 swagger:
@@ -536,6 +536,9 @@ swagger:
 		$config = $container->getByType(SwaggerConfig::class);
 
 		Assert::true($config->isIdempotencyKeyPluginEnabled());
+		// bool shorthand keeps defaults
+		Assert::same(['Idempotency-Key'], $config->getIdempotencyKeyPluginParamNames());
+		Assert::false($config->isIdempotencyKeyPluginCaseInsensitive());
 	}
 
 	public function testIdempotencyKeyPluginDisabledByDefault(): void
@@ -544,6 +547,47 @@ swagger:
 swagger:
     scanPaths:
         - /tmp/test-src
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::false($config->isIdempotencyKeyPluginEnabled());
+	}
+
+	public function testIdempotencyKeyPluginStructFormAppliedToConfig(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    idempotencyKeyPlugin:
+        enabled: true
+        paramNames:
+            - 'Idempotency-Key'
+            - 'X-Idempotency-Key'
+        caseInsensitive: true
+";
+		$container = $this->buildContainer($neonConfig);
+		/** @var SwaggerConfig $config */
+		$config = $container->getByType(SwaggerConfig::class);
+
+		Assert::true($config->isIdempotencyKeyPluginEnabled());
+		Assert::same(['Idempotency-Key', 'X-Idempotency-Key'], $config->getIdempotencyKeyPluginParamNames());
+		Assert::true($config->isIdempotencyKeyPluginCaseInsensitive());
+	}
+
+	public function testIdempotencyKeyPluginStructDisabled(): void
+	{
+		$neonConfig = "
+swagger:
+    scanPaths:
+        - /tmp/test-src
+    idempotencyKeyPlugin:
+        enabled: false
+        paramNames:
+            - 'X-Idempotency-Key'
+        caseInsensitive: true
 ";
 		$container = $this->buildContainer($neonConfig);
 		/** @var SwaggerConfig $config */

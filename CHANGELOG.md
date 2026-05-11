@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `SwaggerConfig::setResponseInterceptor()` / `getResponseInterceptor()` - raw JS function literal for SwaggerUIBundle `responseInterceptor` hook
 - `SwaggerConfig::setOnComplete()` / `getOnComplete()` - raw JS function literal for SwaggerUIBundle `onComplete` hook
 - `SwaggerConfig::setIdempotencyKeyPluginEnabled()` / `isIdempotencyKeyPluginEnabled()` - opt-in flag for the bundled Idempotency-Key plugin
+- `SwaggerConfig::setIdempotencyKeyPluginParamNames()` / `getIdempotencyKeyPluginParamNames()` - list of parameter / header names the bundled Idempotency-Key plugin targets in the `preFetch` hook and the topbar refresh button (default `['Idempotency-Key']`)
+- `SwaggerConfig::setIdempotencyKeyPluginCaseInsensitive()` / `isIdempotencyKeyPluginCaseInsensitive()` - case-insensitive matching for `paramNames` (default `false`)
+- `idempotencyKeyPlugin` NEON key now accepts either `bool` (shorthand for `enabled: <bool>` with defaults) or a `{enabled, paramNames, caseInsensitive}` structure
+- `UiRenderer` emits an inline `<script>window.SwaggerIdempotencyKeyPluginOptions = {…};</script>` before the plugin script tag whenever the plugin is enabled (carries `paramNames` + `caseInsensitive` as JSON)
+- `assets/idempotency-key-plugin.js` now reads `window.SwaggerIdempotencyKeyPluginOptions` and uses it for both the `preFetch` header check (matches any header name in `paramNames`) and the topbar refresh logic (regenerates every Try-it-out parameter whose name matches `paramNames`)
 - `customJs`, `uiPlugins`, `requestInterceptor`, `responseInterceptor`, `onComplete`, `idempotencyKeyPlugin` NEON configuration keys in `SwaggerExtension`
 - `UiRenderer` emits the three hooks as the **third** argument of `Object.assign(...)` so they override values coming from the JSON config; emitted only when at least one hook is set, otherwise the rendered HTML is byte-for-byte identical to the previous output (backward compat)
 - `UiRenderer` renders `<script>` block in `<head>` for `customJs` and appends `uiPlugins` entries to the `plugins:[...]` array as raw JS identifiers

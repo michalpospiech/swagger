@@ -74,6 +74,12 @@ class SwaggerConfig
 	/** @var bool */
 	private $idempotencyKeyPluginEnabled = false;
 
+	/** @var array<string> */
+	private $idempotencyKeyPluginParamNames = ['Idempotency-Key'];
+
+	/** @var bool */
+	private $idempotencyKeyPluginCaseInsensitive = false;
+
 	/**
 	 * @param array<string> $paths
 	 */
@@ -378,6 +384,36 @@ class SwaggerConfig
 	public function isIdempotencyKeyPluginEnabled(): bool
 	{
 		return $this->idempotencyKeyPluginEnabled;
+	}
+
+	/**
+	 * @param array<string> $names
+	 */
+	public function setIdempotencyKeyPluginParamNames(array $names): self
+	{
+		$this->idempotencyKeyPluginParamNames = $names;
+
+		return $this;
+	}
+
+	/**
+	 * @return array<string>
+	 */
+	public function getIdempotencyKeyPluginParamNames(): array
+	{
+		return $this->idempotencyKeyPluginParamNames;
+	}
+
+	public function setIdempotencyKeyPluginCaseInsensitive(bool $value): self
+	{
+		$this->idempotencyKeyPluginCaseInsensitive = $value;
+
+		return $this;
+	}
+
+	public function isIdempotencyKeyPluginCaseInsensitive(): bool
+	{
+		return $this->idempotencyKeyPluginCaseInsensitive;
 	}
 
 }

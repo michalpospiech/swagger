@@ -298,6 +298,53 @@ class UiRendererTest extends TestCase
 		Assert::contains('onComplete:', $html);
 	}
 
+	public function testRenderIdempotencyOptionsScriptWhenEnabled(): void
+	{
+		$this->config->setIdempotencyKeyPluginEnabled(true);
+		$html = $this->renderer->render(
+			$this->config,
+			'/api/spec.json',
+			'/c.css',
+			'/b.js',
+			'/s.js',
+			'/swagger/assets/idempotency-key-plugin.js'
+		);
+		Assert::contains('window.SwaggerIdempotencyKeyPluginOptions = ', $html);
+		Assert::contains('"paramNames":["Idempotency-Key"]', $html);
+		Assert::contains('"caseInsensitive":false', $html);
+	}
+
+	public function testRenderIdempotencyOptionsContainsCustomParamNames(): void
+	{
+		$this->config->setIdempotencyKeyPluginEnabled(true);
+		$this->config->setIdempotencyKeyPluginParamNames(['Idempotency-Key', 'X-Idempotency-Key']);
+		$this->config->setIdempotencyKeyPluginCaseInsensitive(true);
+		$html = $this->renderer->render(
+			$this->config,
+			'/api/spec.json',
+			'/c.css',
+			'/b.js',
+			'/s.js',
+			'/swagger/assets/idempotency-key-plugin.js'
+		);
+		Assert::contains('"paramNames":["Idempotency-Key","X-Idempotency-Key"]', $html);
+		Assert::contains('"caseInsensitive":true', $html);
+	}
+
+	public function testRenderNoIdempotencyOptionsWhenDisabled(): void
+	{
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('window.SwaggerIdempotencyKeyPluginOptions', $html);
+	}
+
+	public function testRenderNoIdempotencyOptionsWhenPluginEnabledButNoUrl(): void
+	{
+		// edge case: enabled but no URL passed - options should not be emitted (no plugin to consume them)
+		$this->config->setIdempotencyKeyPluginEnabled(true);
+		$html = $this->renderer->render($this->config, '/api/spec.json', '/c.css', '/b.js', '/s.js');
+		Assert::notContains('window.SwaggerIdempotencyKeyPluginOptions', $html);
+	}
+
 }
 
 (new UiRendererTest())->run();

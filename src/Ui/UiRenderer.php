@@ -42,9 +42,19 @@ final class UiRenderer
 			$customJsHtml = "\n    <script>{$customJs}</script>";
 		}
 
+		$idempotencyOptionsHtml = '';
 		$pluginScriptHtml = '';
 
 		if ($idempotencyKeyPluginUrl !== null) {
+			if ($config->isIdempotencyKeyPluginEnabled()) {
+				$options = [
+					'paramNames' => $config->getIdempotencyKeyPluginParamNames(),
+					'caseInsensitive' => $config->isIdempotencyKeyPluginCaseInsensitive(),
+				];
+				$optionsJson = json_encode($options, JSON_UNESCAPED_SLASHES);
+				$idempotencyOptionsHtml = "\n    <script>window.SwaggerIdempotencyKeyPluginOptions = {$optionsJson};</script>";
+			}
+
 			$pluginScriptHtml = "\n    <script src=\"{$idempotencyKeyPluginUrl}\" charset=\"UTF-8\"></script>";
 		}
 
@@ -57,7 +67,7 @@ final class UiRenderer
   <head>
     <meta charset="UTF-8">
     <title>{$title}</title>
-    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />{$customCssHtml}{$customJsHtml}{$pluginScriptHtml}
+    <link rel="stylesheet" type="text/css" href="{$cssUrl}" />{$customCssHtml}{$customJsHtml}{$idempotencyOptionsHtml}{$pluginScriptHtml}
   </head>
   <body style="margin: 0;">
     <div id="swagger-ui"></div>
