@@ -41,7 +41,7 @@
 		'}',
 		'.swagger-idempotency-key-btn:hover,',
 		'.swagger-idempotency-key-btn:focus {',
-		'  width: 260px;',
+		'  width: 230px;',
 		'  outline: none;',
 		'}',
 		'.swagger-idempotency-key-btn__label {',
