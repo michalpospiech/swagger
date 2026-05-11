@@ -95,16 +95,18 @@
 							top: '10px',
 							right: '16px',
 							zIndex: 1000,
-							padding: '6px 12px',
-							fontSize: '13px',
-							fontWeight: 'bold',
+							width: '32px',
+							height: '32px',
+							padding: '0',
+							fontSize: '16px',
+							lineHeight: '32px',
+							textAlign: 'center',
 							background: '#4990e2',
 							color: '#fff',
 							border: '0',
 							borderRadius: '4px',
 							cursor: 'pointer',
-							boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
-							whiteSpace: 'nowrap'
+							boxShadow: '0 1px 2px rgba(0,0,0,0.2)'
 						};
 
 						return React.createElement('div', null, [
@@ -113,9 +115,10 @@
 								key: 'idemp-btn',
 								type: 'button',
 								onClick: function () { regenerateAllIdempotencyKeys(system); },
-								title: 'Generate a fresh UUID into every visible Idempotency-Key field',
+								title: 'Regenerate Idempotency-Key — generate a fresh UUID into every visible Idempotency-Key field',
+								'aria-label': 'Regenerate Idempotency-Key',
 								style: buttonStyle
-							}, '🔑 Regenerate Idempotency-Key')
+							}, '🔑')
 						]);
 					};
 				}
