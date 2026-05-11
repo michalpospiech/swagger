@@ -18,6 +18,67 @@
 (function () {
 	'use strict';
 
+	var STYLE_ID = 'swagger-idempotency-key-plugin-style';
+	var CSS = [
+		'.swagger-idempotency-key-btn {',
+		'  position: fixed;',
+		'  top: 10px;',
+		'  right: 16px;',
+		'  z-index: 1000;',
+		'  display: flex;',
+		'  align-items: center;',
+		'  height: 32px;',
+		'  width: 32px;',
+		'  padding: 0;',
+		'  background: #4990e2;',
+		'  color: #fff;',
+		'  border: 0;',
+		'  border-radius: 4px;',
+		'  cursor: pointer;',
+		'  box-shadow: 0 1px 2px rgba(0,0,0,0.2);',
+		'  overflow: hidden;',
+		'  transition: width 0.25s ease;',
+		'}',
+		'.swagger-idempotency-key-btn:hover,',
+		'.swagger-idempotency-key-btn:focus {',
+		'  width: 260px;',
+		'  outline: none;',
+		'}',
+		'.swagger-idempotency-key-btn__label {',
+		'  flex: 1 1 auto;',
+		'  white-space: nowrap;',
+		'  text-align: right;',
+		'  padding-right: 8px;',
+		'  font-size: 13px;',
+		'  font-weight: bold;',
+		'  opacity: 0;',
+		'  transition: opacity 0.2s ease 0.05s;',
+		'}',
+		'.swagger-idempotency-key-btn:hover .swagger-idempotency-key-btn__label,',
+		'.swagger-idempotency-key-btn:focus .swagger-idempotency-key-btn__label {',
+		'  opacity: 1;',
+		'}',
+		'.swagger-idempotency-key-btn__icon {',
+		'  flex: 0 0 32px;',
+		'  width: 32px;',
+		'  line-height: 32px;',
+		'  text-align: center;',
+		'  font-size: 16px;',
+		'}'
+	].join('\n');
+
+	function injectStyleOnce() {
+		if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) {
+			return;
+		}
+
+		var style = document.createElement('style');
+		style.id = STYLE_ID;
+		style.type = 'text/css';
+		style.appendChild(document.createTextNode(CSS));
+		(document.head || document.documentElement).appendChild(style);
+	}
+
 	function generateUuid() {
 		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
 			return crypto.randomUUID();
@@ -90,35 +151,28 @@
 				Topbar: function (Original, system) {
 					return function (props) {
 						var React = system.React;
-						var buttonStyle = {
-							position: 'fixed',
-							top: '10px',
-							right: '16px',
-							zIndex: 1000,
-							width: '32px',
-							height: '32px',
-							padding: '0',
-							fontSize: '16px',
-							lineHeight: '32px',
-							textAlign: 'center',
-							background: '#4990e2',
-							color: '#fff',
-							border: '0',
-							borderRadius: '4px',
-							cursor: 'pointer',
-							boxShadow: '0 1px 2px rgba(0,0,0,0.2)'
-						};
+						injectStyleOnce();
 
 						return React.createElement('div', null, [
 							React.createElement(Original, Object.assign({ key: 'orig' }, props)),
 							React.createElement('button', {
 								key: 'idemp-btn',
 								type: 'button',
+								className: 'swagger-idempotency-key-btn',
 								onClick: function () { regenerateAllIdempotencyKeys(system); },
 								title: 'Regenerate Idempotency-Key — generate a fresh UUID into every visible Idempotency-Key field',
-								'aria-label': 'Regenerate Idempotency-Key',
-								style: buttonStyle
-							}, '🔑')
+								'aria-label': 'Regenerate Idempotency-Key'
+							}, [
+								React.createElement('span', {
+									key: 'label',
+									className: 'swagger-idempotency-key-btn__label'
+								}, 'Regenerate Idempotency-Key'),
+								React.createElement('span', {
+									key: 'icon',
+									className: 'swagger-idempotency-key-btn__icon',
+									'aria-hidden': 'true'
+								}, '🔑')
+							])
 						]);
 					};
 				}
