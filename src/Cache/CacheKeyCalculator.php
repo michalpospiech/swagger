@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Cache;
+namespace MichalPospiech\Swagger\Cache;
 
 use function filemtime;
 use function is_dir;

@@ -2,11 +2,11 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\Spec\V3GeneratorAdapter;
-use eSportsCZ\Swagger\Spec\V4GeneratorAdapter;
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Contract\GeneratorAdapterInterface;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\Spec\V3GeneratorAdapter;
+use MichalPospiech\Swagger\Spec\V4GeneratorAdapter;
+use MichalPospiech\Swagger\SwaggerConfig;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -194,7 +194,7 @@ class SpecGeneratorTest extends TestCase
 		$source = file_get_contents($sourceFile);
 		Assert::false($source === false, 'SpecGenerator source file must be readable');
 		Assert::notContains(
-			'eSportsCZ\\Swagger\\Ui',
+			'MichalPospiech\\Swagger\\Ui',
 			(string) $source,
 			'SpecGenerator must not import any UI namespace class'
 		);
@@ -202,10 +202,6 @@ class SpecGeneratorTest extends TestCase
 
 	public function testGenerateWithPhp8Attributes(): void
 	{
-		if (PHP_MAJOR_VERSION < 8) {
-			\Tester\Environment::skip('PHP 8.x native attributes require PHP 8.0+; skipping on PHP ' . PHP_VERSION);
-		}
-
 		$attrsFixtureDir = __DIR__ . '/../Fixtures/Attributes';
 
 		$config = new SwaggerConfig();

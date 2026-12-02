@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Ui;
+namespace MichalPospiech\Swagger\Ui;
 
 use Composer\Autoload\ClassLoader;
 use ReflectionClass;
@@ -16,7 +16,7 @@ final class AssetLocator
 {
 
 	/** @var array<string, string> */
-	private static $contentTypes = [
+	private static array $contentTypes = [
 		'js' => 'application/javascript',
 		'css' => 'text/css',
 		'png' => 'image/png',

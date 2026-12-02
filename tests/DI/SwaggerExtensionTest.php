@@ -4,13 +4,13 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 Tester\Environment::setup();
 
-use eSportsCZ\Swagger\Cache\FileCacheAdapter;
-use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
-use eSportsCZ\Swagger\DI\SwaggerExtension;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Cache\FileCacheAdapter;
+use MichalPospiech\Swagger\Cache\Psr16CacheAdapter;
+use MichalPospiech\Swagger\DI\SwaggerExtension;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use Nette\DI\Compiler;
 use Nette\DI\ContainerLoader;
 use Nette\DI\Definitions\Statement;
@@ -105,7 +105,7 @@ swagger:
     cacheEnabled: true
     cachePath: /tmp/swagger-psr16-test
 services:
-    - class: eSportsCZ\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
+    - class: MichalPospiech\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
 ";
 		// Build container with a custom closure that also loads the fixture class.
 		// ContainerLoader compiles in-process but requires the class to be defined
@@ -220,7 +220,7 @@ swagger:
     ui:
         specUrl: 'https://external.example.com/openapi.json'
 services:
-    - class: eSportsCZ\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
+    - class: MichalPospiech\\Swagger\\Tests\\DI\\Fixtures\\FakePsr16Cache
 ";
 		$fixtureFile = __DIR__ . '/Fixtures/FakePsr16Cache.php';
 		$loader = new ContainerLoader(sys_get_temp_dir() . '/swagger-di-tests', true);
@@ -244,7 +244,7 @@ services:
 		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger.neon');
 		$container = $this->buildContainer($neonConfig);
 
-		Assert::count(1, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
+		Assert::count(1, $container->findByType('MichalPospiech\Swagger\Presenter\DefaultPresenter'));
 	}
 
 	public function testSwaggerRoutesPrependedBeforeAppRoutes(): void
@@ -415,7 +415,7 @@ swagger:
 		$neonConfig = (string) file_get_contents(__DIR__ . '/Fixtures/swagger-openapi-only.neon');
 		$container = $this->buildContainer($neonConfig);
 
-		Assert::count(0, $container->findByType('eSportsCZ\Swagger\Presenter\DefaultPresenter'));
+		Assert::count(0, $container->findByType('MichalPospiech\Swagger\Presenter\DefaultPresenter'));
 	}
 
 	public function testCustomJsAppliedToConfig(): void

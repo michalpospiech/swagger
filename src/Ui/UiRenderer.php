@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Ui;
+namespace MichalPospiech\Swagger\Ui;
 
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\SwaggerConfig;
 use function array_merge;
 use function count;
 use function htmlspecialchars;
@@ -21,7 +21,7 @@ final class UiRenderer
 		string $cssUrl,
 		string $jsUrl,
 		string $standaloneJsUrl,
-		?string $idempotencyKeyPluginUrl = null
+		string|null $idempotencyKeyPluginUrl = null,
 	): string
 	{
 		$uiConfig = $this->buildUiConfig($config, $specUrl);

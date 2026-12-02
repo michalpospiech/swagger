@@ -1,0 +1,133 @@
+# CI - michalpospiech/swagger
+#
+# Every push and pull request:
+#   PHPStan + tests on every supported PHP version, coding standard on the latest one.
+#
+# Push to master, after all checks pass:
+#   Version check + conditional tag from the composer.json "version" field:
+#     - version > latest tag  -> create and push tag
+#     - version == latest tag -> skip (normal dev commit)
+#     - version < latest tag  -> fail (protection against accidental downgrade)
+
+name: CI
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    tests:
+        name: PHPStan + Tests (PHP ${{ matrix.php }}${{ matrix.swagger-php && format(', swagger-php {0}', matrix.swagger-php) || '' }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.1', '8.2', '8.3', '8.4']
+                swagger-php: ['']
+                include:
+                    # Default install resolves swagger-php 5 on PHP 8.1 and 7 on PHP 8.2+;
+                    # pin 6 explicitly so every supported major is covered.
+                    - php: '8.3'
+                      swagger-php: '^6.0'
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: json, zip
+                  coverage: none
+
+            - name: Pin swagger-php version
+              if: matrix.swagger-php != ''
+              run: composer require --no-update --no-interaction "zircote/swagger-php:${{ matrix.swagger-php }}"
+
+            - uses: ramsey/composer-install@v3
+
+            - run: composer cache
+
+            - run: composer check:phpstan
+
+            - run: composer check:tests
+
+    tests-lowest:
+        name: Tests (PHP 8.1, lowest dependencies)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.1'
+                  extensions: json, zip
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  dependency-versions: lowest
+
+            - run: composer check:tests
+
+    coding-standard:
+        name: Coding Standard
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            - run: composer cache
+
+            - run: composer check:phpcs
+
+    tag-release:
+        name: Tag release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        needs: [tests, tests-lowest, coding-standard]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            - name: Create tag when composer.json version was bumped
+              run: |
+                  VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
+                  LATEST=$(git tag --sort=-version:refname | head -n1)
+
+                  if [ -z "$LATEST" ]; then
+                      echo "No existing tags found. Creating first tag: ${VERSION}"
+                  else
+                      echo "composer.json version: ${VERSION}"
+                      echo "Latest tag:            ${LATEST}"
+                      CMP=$(php -r "echo version_compare('$VERSION', '$LATEST');")
+                      if [ "$CMP" = "0" ]; then
+                          echo "Version unchanged - skipping tag creation."
+                          exit 0
+                      elif [ "$CMP" = "-1" ]; then
+                          echo "::error::composer.json version (${VERSION}) is lower than latest tag (${LATEST}). This looks like an accidental version downgrade."
+                          exit 1
+                      fi
+                      echo "Version bumped - creating tag."
+                  fi
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git tag "${VERSION}"
+                  git push origin "${VERSION}"

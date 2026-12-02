@@ -2,7 +2,7 @@
 
 require __DIR__ . '/../../tests/bootstrap.php';
 
-use eSportsCZ\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\AssetLocator;
 use Tester\Assert;
 use Tester\TestCase;
 

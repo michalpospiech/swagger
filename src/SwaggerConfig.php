@@ -1,84 +1,65 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger;
+namespace MichalPospiech\Swagger;
 
 class SwaggerConfig
 {
 
 	/** @var array<string> */
-	private $scanPaths = [];
+	private array $scanPaths = [];
 
 	/** @var array<string> */
-	private $excludePaths = [];
+	private array $excludePaths = [];
 
-	/** @var string */
-	private $title = 'API Documentation';
+	private string $title = 'API Documentation';
 
-	/** @var string */
-	private $version = '3.0';
+	private string $version = '3.0';
 
-	/** @var string */
-	private $outputFormat = 'json';
+	private string $outputFormat = 'json';
 
-	/** @var string|null */
-	private $cachePath = null;
+	private string|null $cachePath = null;
 
-	/** @var bool */
-	private $cacheEnabled = true;
+	private bool $cacheEnabled = true;
 
-	/** @var bool */
-	private $persistAuthorization = true;
+	private bool $persistAuthorization = true;
 
-	/** @var bool */
-	private $tryItOutEnabled = true;
+	private bool $tryItOutEnabled = true;
 
-	/** @var string */
-	private $docExpansion = 'list';
+	private string $docExpansion = 'list';
 
 	/** @var array<string, mixed> */
-	private $uiOptions = [];
+	private array $uiOptions = [];
 
-	/** @var bool */
-	private $openApiEnabled = true;
+	private bool $openApiEnabled = true;
 
-	/** @var bool */
-	private $uiEnabled = true;
+	private bool $uiEnabled = true;
 
-	/** @var string|null */
-	private $specUrl = null;
+	private string|null $specUrl = null;
 
 	/** @var array<array{url: string, name: string}>|null */
-	private $specUrls = null;
+	private array|null $specUrls = null;
 
-	/** @var string|null */
-	private $specUrlsPrimaryName = null;
+	private string|null $specUrlsPrimaryName = null;
 
-	/** @var string|null */
-	private $customCss = null;
+	private string|null $customCss = null;
 
-	/** @var string|null */
-	private $customJs = null;
+	private string|null $customJs = null;
 
 	/** @var array<string> */
-	private $uiPlugins = [];
+	private array $uiPlugins = [];
 
-	/** @var string|null */
-	private $requestInterceptor = null;
+	private string|null $requestInterceptor = null;
 
-	/** @var string|null */
-	private $responseInterceptor = null;
+	private string|null $responseInterceptor = null;
 
-	/** @var string|null */
-	private $onComplete = null;
+	private string|null $onComplete = null;
 
-	/** @var bool */
-	private $idempotencyKeyPluginEnabled = false;
+	private bool $idempotencyKeyPluginEnabled = false;
 
 	/** @var array<string> */
-	private $idempotencyKeyPluginParamNames = ['Idempotency-Key'];
+	private array $idempotencyKeyPluginParamNames = ['Idempotency-Key'];
 
-	/** @var bool */
-	private $idempotencyKeyPluginCaseInsensitive = false;
+	private bool $idempotencyKeyPluginCaseInsensitive = false;
 
 	/**
 	 * @param array<string> $paths
@@ -159,7 +140,7 @@ class SwaggerConfig
 		return $this;
 	}
 
-	public function getCachePath(): ?string
+	public function getCachePath(): string|null
 	{
 		return $this->cachePath;
 	}
@@ -254,14 +235,14 @@ class SwaggerConfig
 		return $this->uiEnabled;
 	}
 
-	public function setSpecUrl(?string $url): self
+	public function setSpecUrl(string|null $url): self
 	{
 		$this->specUrl = $url;
 
 		return $this;
 	}
 
-	public function getSpecUrl(): ?string
+	public function getSpecUrl(): string|null
 	{
 		return $this->specUrl;
 	}
@@ -279,43 +260,43 @@ class SwaggerConfig
 	/**
 	 * @return array<array{url: string, name: string}>|null
 	 */
-	public function getSpecUrls(): ?array
+	public function getSpecUrls(): array|null
 	{
 		return $this->specUrls;
 	}
 
-	public function setSpecUrlsPrimaryName(?string $name): self
+	public function setSpecUrlsPrimaryName(string|null $name): self
 	{
 		$this->specUrlsPrimaryName = $name;
 
 		return $this;
 	}
 
-	public function getSpecUrlsPrimaryName(): ?string
+	public function getSpecUrlsPrimaryName(): string|null
 	{
 		return $this->specUrlsPrimaryName;
 	}
 
-	public function setCustomCss(?string $css): self
+	public function setCustomCss(string|null $css): self
 	{
 		$this->customCss = $css;
 
 		return $this;
 	}
 
-	public function getCustomCss(): ?string
+	public function getCustomCss(): string|null
 	{
 		return $this->customCss;
 	}
 
-	public function setCustomJs(?string $js): self
+	public function setCustomJs(string|null $js): self
 	{
 		$this->customJs = $js;
 
 		return $this;
 	}
 
-	public function getCustomJs(): ?string
+	public function getCustomJs(): string|null
 	{
 		return $this->customJs;
 	}
@@ -338,38 +319,38 @@ class SwaggerConfig
 		return $this->uiPlugins;
 	}
 
-	public function setRequestInterceptor(?string $js): self
+	public function setRequestInterceptor(string|null $js): self
 	{
 		$this->requestInterceptor = $js;
 
 		return $this;
 	}
 
-	public function getRequestInterceptor(): ?string
+	public function getRequestInterceptor(): string|null
 	{
 		return $this->requestInterceptor;
 	}
 
-	public function setResponseInterceptor(?string $js): self
+	public function setResponseInterceptor(string|null $js): self
 	{
 		$this->responseInterceptor = $js;
 
 		return $this;
 	}
 
-	public function getResponseInterceptor(): ?string
+	public function getResponseInterceptor(): string|null
 	{
 		return $this->responseInterceptor;
 	}
 
-	public function setOnComplete(?string $js): self
+	public function setOnComplete(string|null $js): self
 	{
 		$this->onComplete = $js;
 
 		return $this;
 	}
 
-	public function getOnComplete(): ?string
+	public function getOnComplete(): string|null
 	{
 		return $this->onComplete;
 	}

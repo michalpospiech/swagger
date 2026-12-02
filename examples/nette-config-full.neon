@@ -1,4 +1,4 @@
-# Full Nette DI configuration for esportscz/swagger.
+# Full Nette DI configuration for michalpospiech/swagger.
 #
 # Lists every available option with its default value.
 # Copy this file and remove the options you do not need to override.
@@ -9,7 +9,7 @@
 # Requires: composer require nette/di
 
 extensions:
-    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+    swagger: MichalPospiech\Swagger\DI\SwaggerExtension
 
 swagger:
     # Directories to scan for OpenAPI annotations / PHP 8 attributes (required)

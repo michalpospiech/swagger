@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Cache;
+namespace MichalPospiech\Swagger\Cache;
 
-use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
+use MichalPospiech\Swagger\Contract\CacheAdapterInterface;
 use RuntimeException;
 use function file_get_contents;
 use function file_put_contents;
@@ -16,14 +16,11 @@ use function unlink;
 class FileCacheAdapter implements CacheAdapterInterface
 {
 
-	/** @var string */
-	private $cacheDir;
-
 	/**
 	 * @param string $cacheDir Path to the cache directory
 	 * @throws RuntimeException If the directory cannot be created or is not writable
 	 */
-	public function __construct(string $cacheDir)
+	public function __construct(private readonly string $cacheDir)
 	{
 		if (!is_dir($cacheDir)) {
 			$created = mkdir($cacheDir, 0755, true);
@@ -36,8 +33,6 @@ class FileCacheAdapter implements CacheAdapterInterface
 		if (!is_writable($cacheDir)) {
 			throw new RuntimeException(sprintf('Cache directory is not writable: %s', $cacheDir));
 		}
-
-		$this->cacheDir = $cacheDir;
 	}
 
 	/**
@@ -46,7 +41,7 @@ class FileCacheAdapter implements CacheAdapterInterface
 	 * @param string $key Cache key (MD5 string from CacheKeyCalculator)
 	 * @return string|null Cached value or null on cache miss
 	 */
-	public function get(string $key): ?string
+	public function get(string $key): string|null
 	{
 		$path = $this->getCacheFilePath($key);
 

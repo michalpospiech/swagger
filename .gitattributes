@@ -1,6 +1,8 @@
 /tests export-ignore
 /examples export-ignore
 /.planning export-ignore
+/.github export-ignore
+CLAUDE.md export-ignore
 Dockerfile export-ignore
 docker-compose.yml export-ignore
 phpstan.neon export-ignore

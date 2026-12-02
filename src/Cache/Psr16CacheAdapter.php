@@ -1,22 +1,18 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Cache;
+namespace MichalPospiech\Swagger\Cache;
 
-use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
+use MichalPospiech\Swagger\Contract\CacheAdapterInterface;
 use Psr\SimpleCache\CacheInterface;
 
 class Psr16CacheAdapter implements CacheAdapterInterface
 {
 
-	/** @var CacheInterface */
-	private $psrCache;
-
 	/**
 	 * @param CacheInterface $psrCache Any PSR-16 SimpleCache implementation
 	 */
-	public function __construct(CacheInterface $psrCache)
+	public function __construct(private readonly CacheInterface $psrCache)
 	{
-		$this->psrCache = $psrCache;
 	}
 
 	/**
@@ -25,7 +21,7 @@ class Psr16CacheAdapter implements CacheAdapterInterface
 	 * @param string $key Cache key
 	 * @return string|null Cached value or null on cache miss
 	 */
-	public function get(string $key): ?string
+	public function get(string $key): string|null
 	{
 		$value = $this->psrCache->get($key, null);
 

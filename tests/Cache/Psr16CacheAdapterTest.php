@@ -2,7 +2,7 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
+use MichalPospiech\Swagger\Cache\Psr16CacheAdapter;
 use Psr\SimpleCache\CacheInterface;
 use Tester\Assert;
 use Tester\TestCase;

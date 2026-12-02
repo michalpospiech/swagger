@@ -1,11 +1,12 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Presenter;
+namespace MichalPospiech\Swagger\Presenter;
 
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
+use Nette\Application\BadRequestException;
 use Nette\Application\Responses\CallbackResponse;
 use Nette\Application\Responses\TextResponse;
 use Nette\Application\UI\Presenter;
@@ -17,30 +18,14 @@ use function readfile;
 class DefaultPresenter extends Presenter
 {
 
-	/** @var SwaggerConfig */
-	private $config;
-
-	/** @var UiRenderer */
-	private $renderer;
-
-	/** @var AssetLocator */
-	private $assetLocator;
-
-	/** @var SpecGenerator|null */
-	private $specGenerator;
-
 	public function __construct(
-		SwaggerConfig $config,
-		UiRenderer $renderer,
-		AssetLocator $assetLocator,
-		?SpecGenerator $specGenerator = null
+		private readonly SwaggerConfig $config,
+		private readonly UiRenderer $renderer,
+		private readonly AssetLocator $assetLocator,
+		private readonly SpecGenerator|null $specGenerator = null,
 	)
 	{
 		parent::__construct();
-		$this->config = $config;
-		$this->renderer = $renderer;
-		$this->assetLocator = $assetLocator;
-		$this->specGenerator = $specGenerator;
 	}
 
 	public function actionUi(): void
@@ -58,7 +43,7 @@ class DefaultPresenter extends Presenter
 		if ($this->config->isIdempotencyKeyPluginEnabled()) {
 			$idempotencyKeyPluginUrl = $this->link(
 				':Swagger:Default:asset',
-				['file' => 'idempotency-key-plugin.js']
+				['file' => 'idempotency-key-plugin.js'],
 			);
 		}
 
@@ -68,7 +53,7 @@ class DefaultPresenter extends Presenter
 			$cssUrl,
 			$jsUrl,
 			$standaloneJsUrl,
-			$idempotencyKeyPluginUrl
+			$idempotencyKeyPluginUrl,
 		);
 
 		$this->sendResponse(new TextResponse($html));
@@ -106,7 +91,7 @@ class DefaultPresenter extends Presenter
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'public, max-age=86400');
 				readfile($filePath);
-			}
+			},
 		));
 	}
 
@@ -118,9 +103,9 @@ class DefaultPresenter extends Presenter
 				$this->redirectUrl($specUrl);
 			}
 
-			$this->error('OpenAPI specification generation is disabled', 404);
-
-			return; // unreachable, but satisfies PHPStan
+			// Explicit throw instead of $this->error(): error() is typed as `never`
+			// only in newer nette/application, so PHPStan cannot narrow on older ones.
+			throw new BadRequestException('OpenAPI specification generation is disabled', 404);
 		}
 
 		$spec = $this->specGenerator->generate();
@@ -130,7 +115,7 @@ class DefaultPresenter extends Presenter
 				$httpResponse->setContentType($contentType);
 				$httpResponse->setHeader('Cache-Control', 'no-cache, must-revalidate');
 				echo $spec;
-			}
+			},
 		));
 	}
 

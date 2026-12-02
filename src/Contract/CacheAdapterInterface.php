@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Contract;
+namespace MichalPospiech\Swagger\Contract;
 
 interface CacheAdapterInterface
 {
@@ -11,7 +11,7 @@ interface CacheAdapterInterface
 	 * @param string $key Cache key (MD5 string from CacheKeyCalculator)
 	 * @return string|null Cached value or null on cache miss
 	 */
-	public function get(string $key): ?string;
+	public function get(string $key): string|null;
 
 	/**
 	 * Store a value in the cache.

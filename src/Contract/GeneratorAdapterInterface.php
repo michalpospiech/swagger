@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Contract;
+namespace MichalPospiech\Swagger\Contract;
 
 use OpenApi\Annotations\OpenApi;
 use RuntimeException;
