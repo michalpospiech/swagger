@@ -1,6 +1,6 @@
 {
 	"name": "michalpospiech/swagger",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"description": "OpenAPI specification generator and Swagger UI for PHP 8.1-8.4 projects (standalone and Nette Framework)",
 	"license": "MIT",
 	"type": "library",
@@ -22,7 +22,7 @@
 		"check:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M",
 		"check:phpcs": "vendor/bin/phpcs --standard=phpcs.xml src bin",
 		"check:phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml src bin",
-		"check:tests": "vendor/bin/tester -s tests",
+		"check:tests": "vendor/bin/tester -C -s tests",
 		"check": [
 			"@check:phpstan",
 			"@check:phpcs",

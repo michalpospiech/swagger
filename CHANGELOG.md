@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.0.1] - 2026-12-02
+
+### Fixed
+- CI job with lowest dependencies: `composer check:tests` now runs Nette Tester with `-C` (system php.ini). Tester 2.4 otherwise runs `php -n`, which on CI runners drops the `tokenizer` extension needed by nette/utils and swagger-php
+
+---
+
 ## [2.0.0] - 2026-12-02
 
 Fork of `esportscz/swagger` 1.3.0, now maintained independently on GitHub. Apart from newer swagger-php support, no new features compared to 1.3.0.
@@ -217,7 +224,8 @@ Fork of `esportscz/swagger` 1.3.0, now maintained independently on GitHub. Apart
 
 ---
 
-[Unreleased]: https://github.com/michalpospiech/swagger/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/michalpospiech/swagger/compare/2.0.1...HEAD
+[2.0.1]: https://github.com/michalpospiech/swagger/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/michalpospiech/swagger/compare/1.3.0...2.0.0
 [1.3.0]: https://bitbucket.org/esportscz/swagger/src/1.3.0
 [1.2.0]: https://bitbucket.org/esportscz/swagger/src/1.2.0
