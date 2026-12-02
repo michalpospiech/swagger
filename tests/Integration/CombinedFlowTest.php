@@ -4,10 +4,10 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 Tester\Environment::setup();
 
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -53,11 +53,6 @@ class CombinedFlowTest extends TestCase
 
 	public function testCombinedFlow_AttributeFixtures_SpecGeneratorAndUiRendererTogether(): void
 	{
-		// MOD-03 + D-03: PHP 8.x native attribute fixtures — skip gracefully on PHP 7.x
-		if (PHP_MAJOR_VERSION < 8) {
-			\Tester\Environment::skip('PHP 8.x required for native attribute fixtures');
-		}
-
 		$attrsFixtureDir = __DIR__ . '/../Fixtures/Attributes';
 
 		$config = (new SwaggerConfig())
@@ -95,7 +90,7 @@ class CombinedFlowTest extends TestCase
 		Assert::false($specGeneratorSource === false, 'SpecGenerator source file must be readable');
 
 		Assert::notContains(
-			'eSportsCZ\\Swagger\\Handler',
+			'MichalPospiech\\Swagger\\Handler',
 			(string) $specGeneratorSource,
 			'SpecGenerator must not import any Handler namespace class (MOD-03)'
 		);
@@ -104,7 +99,7 @@ class CombinedFlowTest extends TestCase
 		Assert::false($uiRendererSource === false, 'UiRenderer source file must be readable');
 
 		Assert::notContains(
-			'eSportsCZ\\Swagger\\Handler',
+			'MichalPospiech\\Swagger\\Handler',
 			(string) $uiRendererSource,
 			'UiRenderer must not import any Handler namespace class (MOD-03)'
 		);

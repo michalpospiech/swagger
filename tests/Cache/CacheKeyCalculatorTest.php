@@ -2,7 +2,7 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Cache\CacheKeyCalculator;
+use MichalPospiech\Swagger\Cache\CacheKeyCalculator;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -63,7 +63,7 @@ class CacheKeyCalculatorTest extends TestCase
 
 	private function createTempFile(string $content = ''): string
 	{
-		$path = sys_get_temp_dir() . '/cache_key_test_' . uniqid() . '.php';
+		$path = sys_get_temp_dir() . '/cache_key_test_' . uniqid((string) getmypid() . '_', true) . '.php';
 		file_put_contents($path, $content);
 		$this->tempFiles[] = $path;
 
@@ -72,7 +72,7 @@ class CacheKeyCalculatorTest extends TestCase
 
 	private function createTempDir(): string
 	{
-		$path = sys_get_temp_dir() . '/cache_key_dir_' . uniqid();
+		$path = sys_get_temp_dir() . '/cache_key_dir_' . uniqid((string) getmypid() . '_', true);
 		mkdir($path, 0755, true);
 		$this->tempDirs[] = $path;
 
@@ -139,7 +139,7 @@ class CacheKeyCalculatorTest extends TestCase
 	{
 		$calculator = new CacheKeyCalculator();
 
-		$nonExistent = sys_get_temp_dir() . '/does_not_exist_' . uniqid();
+		$nonExistent = sys_get_temp_dir() . '/does_not_exist_' . uniqid((string) getmypid() . '_', true);
 
 		$result = $calculator->calculate([$nonExistent], 'config');
 

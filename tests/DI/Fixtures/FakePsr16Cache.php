@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Tests\DI\Fixtures;
+namespace MichalPospiech\Swagger\Tests\DI\Fixtures;
 
 use Psr\SimpleCache\CacheInterface;
 

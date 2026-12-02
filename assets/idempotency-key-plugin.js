@@ -11,7 +11,7 @@
  * Exposes window.SwaggerIdempotencyKeyPlugin; reference it from `uiPlugins`
  * or enable it via the `idempotencyKeyPlugin: true` config flag.
  *
- * Bundled with esportscz/swagger. See README "Recipes" for activation.
+ * Bundled with michalpospiech/swagger. See README "Recipes" for activation.
  *
  * Plain ES5, no JSX, no external deps. Works against Swagger UI 5.x.
  */

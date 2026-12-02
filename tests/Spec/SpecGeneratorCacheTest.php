@@ -2,10 +2,10 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
-use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Cache\Psr16CacheAdapter;
+use MichalPospiech\Swagger\Contract\CacheAdapterInterface;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -24,7 +24,7 @@ class SpecGeneratorCacheTest extends TestCase
 	public function setUp(): void
 	{
 		$this->fixtureDir = __DIR__ . '/../Fixtures/Annotations';
-		$this->tempCacheDir = sys_get_temp_dir() . '/swagger_gen_cache_test_' . uniqid();
+		$this->tempCacheDir = sys_get_temp_dir() . '/swagger_gen_cache_test_' . uniqid((string) getmypid() . '_', true);
 	}
 
 	public function tearDown(): void
@@ -108,7 +108,7 @@ class SpecGeneratorCacheTest extends TestCase
 	public function testCacheMissAfterMtimeChange(): void
 	{
 		// Create an isolated temp fixture directory for this test
-		$tempFixtureDir = sys_get_temp_dir() . '/swagger_mtime_test_' . uniqid();
+		$tempFixtureDir = sys_get_temp_dir() . '/swagger_mtime_test_' . uniqid((string) getmypid() . '_', true);
 		mkdir($tempFixtureDir, 0755, true);
 
 		// Copy the working fixture file into our temp dir so we can safely touch() it

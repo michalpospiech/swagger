@@ -4,11 +4,11 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 Tester\Environment::setup();
 
-use eSportsCZ\Swagger\Handler\StandaloneHandler;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Handler\StandaloneHandler;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -122,11 +122,6 @@ class StandaloneIntegrationTest extends TestCase
 
 	public function testAttributeFixtures_SpecJsonEndpointReturnsValidOpenApi(): void
 	{
-		// D-03: PHP 8.x native attribute fixtures — skip gracefully on PHP 7.x
-		if (PHP_MAJOR_VERSION < 8) {
-			\Tester\Environment::skip('PHP 8.x native attributes require PHP 8.0+; skipping on PHP ' . PHP_VERSION);
-		}
-
 		$fixtureDir = __DIR__ . '/../Fixtures/Attributes';
 		$handler = $this->makeRealHandler($fixtureDir);
 

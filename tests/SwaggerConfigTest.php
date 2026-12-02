@@ -2,7 +2,7 @@
 
 require __DIR__ . '/bootstrap.php';
 
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\SwaggerConfig;
 use Tester\Assert;
 use Tester\TestCase;
 

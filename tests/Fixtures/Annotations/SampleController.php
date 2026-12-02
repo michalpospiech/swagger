@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Tests\Fixtures\Annotations;
+namespace MichalPospiech\Swagger\Tests\Fixtures\Annotations;
 
 use OpenApi\Annotations as OA;
 

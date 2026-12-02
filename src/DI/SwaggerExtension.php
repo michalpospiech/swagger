@@ -1,13 +1,13 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\DI;
+namespace MichalPospiech\Swagger\DI;
 
-use eSportsCZ\Swagger\Cache\FileCacheAdapter;
-use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Cache\FileCacheAdapter;
+use MichalPospiech\Swagger\Cache\Psr16CacheAdapter;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use Nette\Application\IPresenterFactory;
 use Nette\Application\Routers\Route;
 use Nette\Application\UI\Presenter;
@@ -61,7 +61,7 @@ class SwaggerExtension extends CompilerExtension
 					'enabled' => Expect::bool()->default(true),
 					'paramNames' => Expect::listOf('string')->default(['Idempotency-Key'])->mergeDefaults(false),
 					'caseInsensitive' => Expect::bool()->default(false),
-				])
+				]),
 			)->default(false),
 			'routePrefix' => Expect::string()->default('/swagger'),
 			'openapi' => Expect::structure([
@@ -74,7 +74,7 @@ class SwaggerExtension extends CompilerExtension
 					Expect::structure([
 						'url' => Expect::string()->required(),
 						'name' => Expect::string()->required(),
-					])
+					]),
 				)->nullable()->default(null),
 				'specUrlsPrimaryName' => Expect::string()->nullable()->default(null),
 			]),
@@ -93,14 +93,14 @@ class SwaggerExtension extends CompilerExtension
 		if ($hasSpecUrl && $hasSpecUrls) {
 			throw new InvalidStateException(
 				'swagger.ui.specUrl and swagger.ui.specUrls are mutually exclusive. '
-				. 'Use specUrl for a single spec or specUrls for multiple specs.'
+				. 'Use specUrl for a single spec or specUrls for multiple specs.',
 			);
 		}
 
 		if (!$config->openapi->enabled && $config->ui->enabled && !$hasSpecUrl && !$hasSpecUrls) {
 			throw new InvalidStateException(
 				'swagger.ui.specUrl or swagger.ui.specUrls must be set when openapi.enabled is false and ui.enabled is true. '
-				. 'The UI needs a spec URL to display.'
+				. 'The UI needs a spec URL to display.',
 			);
 		}
 
@@ -218,7 +218,7 @@ class SwaggerExtension extends CompilerExtension
 			// Register presenter when nette/application is available
 			if (class_exists(Presenter::class)) {
 				$builder->addDefinition($this->prefix('presenter'))
-					->setFactory('eSportsCZ\Swagger\Presenter\DefaultPresenter');
+					->setFactory('MichalPospiech\Swagger\Presenter\DefaultPresenter');
 			}
 		}
 	}
@@ -257,7 +257,7 @@ class SwaggerExtension extends CompilerExtension
 					reset($pfDefs);
 					$pfDef = $builder->getDefinition(key($pfDefs));
 					assert($pfDef instanceof ServiceDefinition);
-					$pfDef->addSetup('setMapping', [['Swagger' => 'eSportsCZ\Swagger\Presenter\*Presenter']]);
+					$pfDef->addSetup('setMapping', [['Swagger' => 'MichalPospiech\Swagger\Presenter\*Presenter']]);
 				}
 			}
 
@@ -277,15 +277,15 @@ class SwaggerExtension extends CompilerExtension
 					: \Nette\Routing\Route::class;
 				$routerDef->addSetup(
 					'prepend',
-					[new Statement($routeClass, [$prefix . '/assets/<file>', 'Swagger:Default:asset'])]
+					[new Statement($routeClass, [$prefix . '/assets/<file>', 'Swagger:Default:asset'])],
 				)
 					->addSetup(
 						'prepend',
-						[new Statement($routeClass, [$prefix . '/spec.yaml', 'Swagger:Default:specYaml'])]
+						[new Statement($routeClass, [$prefix . '/spec.yaml', 'Swagger:Default:specYaml'])],
 					)
 					->addSetup(
 						'prepend',
-						[new Statement($routeClass, [$prefix . '/spec.json', 'Swagger:Default:specJson'])]
+						[new Statement($routeClass, [$prefix . '/spec.json', 'Swagger:Default:specJson'])],
 					)
 					->addSetup('prepend', [new Statement($routeClass, [$prefix, 'Swagger:Default:ui'])]);
 			}

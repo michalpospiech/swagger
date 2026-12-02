@@ -8,6 +8,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.0.0] - 2026-12-02
+
+Fork of `esportscz/swagger` 1.3.0, now maintained independently on GitHub. Apart from newer swagger-php support, no new features compared to 1.3.0.
+
+### Changed
+- **BC break:** Composer package renamed from `esportscz/swagger` to `michalpospiech/swagger`
+- **BC break:** root namespace renamed from `eSportsCZ\Swagger` to `MichalPospiech\Swagger` - update `use` statements and the extension class in NEON (`swagger: MichalPospiech\Swagger\DI\SwaggerExtension`)
+- **BC break:** minimum PHP version raised to 8.1 (`php: ^8.1`); PHP 7.2-8.0 stay supported by `esportscz/swagger` 1.x
+- Source code modernised for PHP 8.1 (constructor property promotion, native property types, union types, `readonly` dependencies) and coding standard switched to `orisai/coding-standard` ruleset-8.1
+- `nette/di` constraint relaxed from `^3.0.0 <3.2` to `^3.1`, so the Nette integration installs and is tested on PHP 8.4 (nette/di 3.2, nette/application 3.2+)
+- `DefaultPresenter` throws `BadRequestException` directly when spec generation is disabled instead of relying on `error()` (static analysis works with both nette/application 3.1 and 3.2+)
+- Tests with native attribute fixtures now always run (previously skipped on PHP 7)
+- `zircote/swagger-php` constraint changed from `^3.7 || ^4.0` to `^4.1 || ^5.0 || ^6.0 || ^7.0`: no swagger-php 3.7 release exists and 4.0 has no `OpenApi\Attributes`, so the old lower bounds were never installable or working
+- `nette/application` minimum (dev and suggest) raised to `^3.1.4`, the first 3.1 release without PHP 8.1 deprecations
+- CI moved from Bitbucket Pipelines to GitHub Actions (PHPStan and tests on PHP 8.1-8.4, tests with lowest dependencies on 8.1 and with swagger-php 6 on 8.3, coding standard on 8.4, automatic release tag from the `composer.json` version)
+- Docker dev image switched from `php:7.2-cli` to `php:8.1-cli`
+- `composer check:tests` now runs the whole `tests/` directory recursively (previously only two directory levels were picked up)
+
+### Added
+- Support for `zircote/swagger-php` 5.x, 6.x and 7.x (6.x and 7.x need PHP 8.2+). Docblock annotations still work with 7.x, but swagger-php deprecates them since 6.11 and drops them in 8.0
+
+### Fixed
+- `V3GeneratorAdapter` uses the instance API `(new Generator())->generate()` instead of the static `Generator::scan()`, which no longer exists in swagger-php 6+
+- README: Docker development command referenced a non-existent `php` service instead of `server`
+- Flaky cache tests: temporary directories named with plain `uniqid()` could collide between parallel Tester processes, so one test's `tearDown()` deleted another test's files
+
+### Other
+- LICENSE keeps the original eSports.cz, s.r.o. copyright notice and adds the new maintainer
+
+---
+
 ## [1.3.0] - 2026-05-11
 
 ### Added
@@ -186,6 +217,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+[Unreleased]: https://github.com/michalpospiech/swagger/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/michalpospiech/swagger/compare/1.3.0...2.0.0
 [1.3.0]: https://bitbucket.org/esportscz/swagger/src/1.3.0
 [1.2.0]: https://bitbucket.org/esportscz/swagger/src/1.2.0
 [1.1.1]: https://bitbucket.org/esportscz/swagger/src/1.1.1

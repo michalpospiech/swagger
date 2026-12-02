@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Spec;
+namespace MichalPospiech\Swagger\Spec;
 
-use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
+use MichalPospiech\Swagger\Contract\GeneratorAdapterInterface;
 use OpenApi\Annotations\OpenApi;
 use OpenApi\Generator;
 use RuntimeException;
@@ -10,15 +10,19 @@ use Symfony\Component\Finder\Finder;
 use function count;
 
 /**
- * Adapter for swagger-php v3 (zircote/swagger-php ^3.7).
+ * Adapter for swagger-php releases without Generator::setVersion() (4.1.x).
+ *
+ * Only OpenAPI 3.0 is supported. Uses the instance API (new Generator())->generate(),
+ * which exists in every supported swagger-php version (the static Generator::scan()
+ * was removed in swagger-php 6).
  */
 class V3GeneratorAdapter implements GeneratorAdapterInterface
 {
 
 	/**
-	 * Scan source paths and generate an OpenAPI specification object using swagger-php v3.
+	 * Scan source paths and generate an OpenAPI specification object.
 	 *
-	 * swagger-php v3 only supports OpenAPI 3.0. If version '3.1' is requested,
+	 * Without Generator::setVersion() only OpenAPI 3.0 can be produced. If version '3.1' is requested,
 	 * a RuntimeException is thrown - use V4GeneratorAdapter for OpenAPI 3.1 support.
 	 *
 	 * @param array<string> $paths Absolute paths to directories/files to scan
@@ -30,13 +34,15 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 	{
 		if ($version === '3.1') {
 			throw new RuntimeException(
-				'OpenAPI 3.1 requires swagger-php v4 (PHP 7.4+). '
-				. 'Install zircote/swagger-php:^4.0 or use version 3.0.'
+				'OpenAPI 3.1 requires a swagger-php version with Generator::setVersion(). '
+				. 'Upgrade zircote/swagger-php or use version 3.0.',
 			);
 		}
 
+		$generator = new Generator();
+
 		if (count($excludePaths) === 0) {
-			$result = Generator::scan($paths);
+			$result = $generator->generate($paths);
 		} else {
 			$finder = new Finder();
 			$finder->files()->name('*.php')->in($paths);
@@ -45,12 +51,12 @@ class V3GeneratorAdapter implements GeneratorAdapterInterface
 				$finder->exclude($excludePath);
 			}
 
-			$result = Generator::scan($finder);
+			$result = $generator->generate($finder);
 		}
 
 		if ($result === null) {
 			throw new RuntimeException(
-				'swagger-php returned null - no OpenAPI annotations found in the provided paths.'
+				'swagger-php returned null - no OpenAPI annotations found in the provided paths.',
 			);
 		}
 

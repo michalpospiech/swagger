@@ -2,11 +2,11 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Handler\StandaloneHandler;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Handler\StandaloneHandler;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use Tester\Assert;
 use Tester\TestCase;
 

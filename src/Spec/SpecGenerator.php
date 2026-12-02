@@ -1,13 +1,13 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Spec;
+namespace MichalPospiech\Swagger\Spec;
 
 use Composer\Autoload\ClassLoader;
-use eSportsCZ\Swagger\Cache\CacheKeyCalculator;
-use eSportsCZ\Swagger\Cache\FileCacheAdapter;
-use eSportsCZ\Swagger\Contract\CacheAdapterInterface;
-use eSportsCZ\Swagger\Contract\GeneratorAdapterInterface;
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Cache\CacheKeyCalculator;
+use MichalPospiech\Swagger\Cache\FileCacheAdapter;
+use MichalPospiech\Swagger\Contract\CacheAdapterInterface;
+use MichalPospiech\Swagger\Contract\GeneratorAdapterInterface;
+use MichalPospiech\Swagger\SwaggerConfig;
 use OpenApi\Generator;
 use ReflectionClass;
 use RuntimeException;
@@ -44,17 +44,11 @@ use function sys_get_temp_dir;
 class SpecGenerator
 {
 
-	/** @var SwaggerConfig */
-	private $config;
+	private readonly GeneratorAdapterInterface $adapter;
 
-	/** @var GeneratorAdapterInterface */
-	private $adapter;
+	private readonly CacheAdapterInterface|null $cacheAdapter;
 
-	/** @var CacheAdapterInterface|null */
-	private $cacheAdapter;
-
-	/** @var CacheKeyCalculator */
-	private $keyCalculator;
+	private readonly CacheKeyCalculator $keyCalculator;
 
 	/**
 	 * @param SwaggerConfig $config Configuration object
@@ -62,13 +56,11 @@ class SpecGenerator
 	 * @param CacheAdapterInterface|null $cacheAdapter Optional cache adapter. If null and cache is enabled, FileCacheAdapter is auto-constructed. If null and cache is disabled, no caching occurs.
 	 */
 	public function __construct(
-		SwaggerConfig $config,
-		?GeneratorAdapterInterface $adapter = null,
-		?CacheAdapterInterface $cacheAdapter = null
+		private readonly SwaggerConfig $config,
+		GeneratorAdapterInterface|null $adapter = null,
+		CacheAdapterInterface|null $cacheAdapter = null,
 	)
 	{
-		$this->config = $config;
-
 		if ($adapter !== null) {
 			$this->adapter = $adapter;
 		} elseif (method_exists(Generator::class, 'setVersion')) {
@@ -109,7 +101,7 @@ class SpecGenerator
 		if (count($paths) === 0) {
 			throw new RuntimeException(
 				'No scan paths configured and auto-discovery found no paths. '
-				. 'Use SwaggerConfig::setScanPaths() to specify directories to scan.'
+				. 'Use SwaggerConfig::setScanPaths() to specify directories to scan.',
 			);
 		}
 
@@ -139,7 +131,7 @@ class SpecGenerator
 		if ($format === 'yaml') {
 			if (!class_exists(Yaml::class)) {
 				throw new RuntimeException(
-					'YAML output requires symfony/yaml. Install it via: composer require symfony/yaml'
+					'YAML output requires symfony/yaml. Install it via: composer require symfony/yaml',
 				);
 			}
 
@@ -171,7 +163,7 @@ class SpecGenerator
 	 *
 	 * Useful for introspection and testing (e.g. verifying injected adapter).
 	 */
-	public function getCacheAdapter(): ?CacheAdapterInterface
+	public function getCacheAdapter(): CacheAdapterInterface|null
 	{
 		return $this->cacheAdapter;
 	}
@@ -246,7 +238,7 @@ class SpecGenerator
 	 * scanning test directories.
 	 *
 	 * @param string $vendorDir Absolute path to the vendor directory
-	 * @return array<string> Namespace prefix strings (e.g. "eSportsCZ\\Swagger\\")
+	 * @return array<string> Namespace prefix strings (e.g. "MichalPospiech\\Swagger\\")
 	 */
 	private function getProjectAutoloadNamespaces(string $vendorDir): array
 	{

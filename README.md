@@ -1,12 +1,12 @@
-# esportscz/swagger
+# michalpospiech/swagger
 
-Internal Composer package for standardised OpenAPI specification generation and Swagger UI across company PHP projects. Provides a unified interface for generating OpenAPI documentation from annotations/attributes and displaying an interactive Swagger UI.
+Composer package for OpenAPI specification generation and Swagger UI in PHP projects. Provides a unified interface for generating OpenAPI documentation from annotations/attributes and displaying an interactive Swagger UI.
 
 The package is modular - you can use only the OpenAPI generator, only the Swagger UI, or both together.
 
 ## Features
 
-- OpenAPI 3.0 specification generation from PHP doctrine annotations (PHP 7.2+) and native attributes (PHP 8.x)
+- OpenAPI 3.0 specification generation from PHP doctrine annotations and native PHP attributes
 - JSON and YAML output formats
 - Bundled Swagger UI assets (offline-capable, no CDN dependency)
 - Automatic cache with filemtime-based invalidation
@@ -18,18 +18,19 @@ The package is modular - you can use only the OpenAPI generator, only the Swagge
 
 ## Requirements
 
-- PHP `^7.2 || ^8.0`
+- PHP `^8.1` (8.1-8.4); for PHP 7.2-8.0 use the original `esportscz/swagger` 1.x
+- `zircote/swagger-php` 4.1+, 5.x, 6.x or 7.x (6.x and 7.x need PHP 8.2+; Composer picks the newest one your PHP allows)
 - Composer
 
 **Optional:**
 - `symfony/yaml` - required for YAML output format
-- `nette/di ^3.0` - required for Nette DI extension
-- `nette/application ^3.1` - required for Nette route wiring
+- `nette/di ^3.1` - required for Nette DI extension
+- `nette/application ^3.1.4` - required for Nette route wiring
 
 ## Installation
 
 ```bash
-composer require esportscz/swagger
+composer require michalpospiech/swagger
 ```
 
 For YAML output support:
@@ -40,13 +41,13 @@ composer require symfony/yaml
 
 ## Nette Integration
 
-Requires `nette/di ^3.0` (install it with `composer require nette/di`).
+Requires `nette/di ^3.1` (install it with `composer require nette/di`).
 
 ### Minimal Configuration
 
 ```neon
 extensions:
-    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+    swagger: MichalPospiech\Swagger\DI\SwaggerExtension
 
 swagger:
     # Directories to scan for OpenAPI annotations / PHP 8 attributes
@@ -59,7 +60,7 @@ swagger:
 
 ```neon
 extensions:
-    swagger: eSportsCZ\Swagger\DI\SwaggerExtension
+    swagger: MichalPospiech\Swagger\DI\SwaggerExtension
 
 swagger:
     # Directories to scan for OpenAPI annotations / PHP 8 attributes
@@ -76,7 +77,7 @@ swagger:
     title: My Application API
 
     # OpenAPI specification version: '3.0' or '3.1' (default: '3.0')
-    # OpenAPI 3.1 requires swagger-php v4
+    # OpenAPI 3.1 requires swagger-php 4.2+
     version: '3.0'
 
     # Output format for the spec endpoint: 'json' or 'yaml' (default: 'json')
@@ -258,7 +259,7 @@ No configuration is needed - the swap happens transparently in `beforeCompile()`
 When `nette/application` is installed, the extension automatically:
 
 1. **Registers `DefaultPresenter`** as a DI service (handles all Swagger routes)
-2. **Sets up module mapping** `Swagger` -> `eSportsCZ\Swagger\Presenter\*Presenter` in `PresenterFactory`
+2. **Sets up module mapping** `Swagger` -> `MichalPospiech\Swagger\Presenter\*Presenter` in `PresenterFactory`
 
 No manual presenter creation is needed. After registering the extension and configuring `scanPaths`, Swagger UI is available at `routePrefix` (default: `/swagger`).
 
@@ -285,11 +286,11 @@ Drop a `swagger.php` file into your project's public directory:
 <?php
 require __DIR__ . '/../vendor/autoload.php';
 
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
-use eSportsCZ\Swagger\Handler\StandaloneHandler;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Handler\StandaloneHandler;
 
 $config = (new SwaggerConfig())
     ->setScanPaths([__DIR__ . '/../src/Api'])
@@ -388,7 +389,7 @@ $config->setTitle('My Application API');
 OpenAPI specification version to generate.
 
 - **Default:** `'3.0'`
-- **Accepted values:** `'3.0'` or `'3.1'` (3.1 requires swagger-php v4)
+- **Accepted values:** `'3.0'` or `'3.1'` (3.1 requires swagger-php 4.2+)
 
 ```php
 $config->setVersion('3.1');
@@ -738,7 +739,9 @@ swagger:
 
 ## OpenAPI Annotations
 
-### PHP 7.x - Doctrine Annotations
+### Doctrine Annotations
+
+> Docblock annotations are deprecated since swagger-php 6.11 and will be removed in swagger-php 8. They still work with 7.x (a silenced `E_USER_DEPRECATED` is triggered); prefer native attributes in new code.
 
 ```php
 <?php
@@ -758,7 +761,7 @@ class UserController
 }
 ```
 
-### PHP 8.x - Native Attributes
+### Native Attributes
 
 ```php
 <?php
@@ -805,7 +808,7 @@ The cache is automatically invalidated when any source file changes or config ch
 Inject any PSR-16 compatible cache (Redis, Memcached, APCu, etc.):
 
 ```php
-use eSportsCZ\Swagger\Cache\Psr16CacheAdapter;
+use MichalPospiech\Swagger\Cache\Psr16CacheAdapter;
 
 $psr16Cache = new YourApp\RedisCache(); // implements Psr\SimpleCache\CacheInterface
 $cacheAdapter = new Psr16CacheAdapter($psr16Cache);
@@ -830,8 +833,8 @@ The package is split into three independent modules that can be used separately:
 Use `SpecGenerator` without any UI components:
 
 ```php
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
 
 $config = (new SwaggerConfig())
     ->setScanPaths([__DIR__ . '/src/Api'])
@@ -851,9 +854,9 @@ Use case: Expose the spec for external tooling (Postman, code generation) withou
 Use `UiRenderer` with an external spec URL - no local generator needed:
 
 ```php
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\SwaggerConfig;
 
 $config = (new SwaggerConfig())->setTitle('External API Docs');
 $locator = new AssetLocator();
@@ -878,10 +881,10 @@ Use case: Host a UI pointing at a spec generated elsewhere.
 Wire `SpecGenerator` and `UiRenderer` without `StandaloneHandler` (e.g. in a framework controller):
 
 ```php
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 
 $config    = (new SwaggerConfig())->setScanPaths([__DIR__ . '/src/Api']);
 $generator = new SpecGenerator($config);
@@ -918,7 +921,7 @@ See the `examples/` directory for ready-to-use example files:
 
 ```bash
 docker-compose up -d
-docker-compose exec php bash
+docker-compose exec server bash
 ```
 
 ### Running tests
@@ -950,3 +953,9 @@ composer check:phpcbf
 ```bash
 composer check
 ```
+
+## License and origin
+
+Released under the [MIT License](LICENSE).
+
+This package is a fork of `esportscz/swagger` (versions up to 1.3.0), originally developed by Michal Pospiech at eSports.cz, s.r.o. and released under the MIT License. The original copyright notice is retained in [LICENSE](LICENSE) as the license requires. Development continues here from version 2.0.0.

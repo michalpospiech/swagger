@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace eSportsCZ\Swagger\Tests\Fixtures\Attributes;
+namespace MichalPospiech\Swagger\Tests\Fixtures\Attributes;
 
 use OpenApi\Attributes as OA;
 

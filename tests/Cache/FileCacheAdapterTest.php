@@ -2,7 +2,7 @@
 
 require __DIR__ . '/../bootstrap.php';
 
-use eSportsCZ\Swagger\Cache\FileCacheAdapter;
+use MichalPospiech\Swagger\Cache\FileCacheAdapter;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -17,7 +17,7 @@ class FileCacheAdapterTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->tempDir = sys_get_temp_dir() . '/swagger_cache_test_' . uniqid();
+		$this->tempDir = sys_get_temp_dir() . '/swagger_cache_test_' . uniqid((string) getmypid() . '_', true);
 	}
 
 	protected function tearDown(): void

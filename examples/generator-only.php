@@ -13,8 +13,8 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
 
 $config = (new SwaggerConfig())
     ->setScanPaths([__DIR__ . '/../src/Api'])

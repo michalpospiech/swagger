@@ -1,11 +1,11 @@
 <?php declare(strict_types = 1);
 
-namespace eSportsCZ\Swagger\Handler;
+namespace MichalPospiech\Swagger\Handler;
 
-use eSportsCZ\Swagger\Spec\SpecGenerator;
-use eSportsCZ\Swagger\SwaggerConfig;
-use eSportsCZ\Swagger\Ui\AssetLocator;
-use eSportsCZ\Swagger\Ui\UiRenderer;
+use MichalPospiech\Swagger\Spec\SpecGenerator;
+use MichalPospiech\Swagger\SwaggerConfig;
+use MichalPospiech\Swagger\Ui\AssetLocator;
+use MichalPospiech\Swagger\Ui\UiRenderer;
 use RuntimeException;
 use function basename;
 use function header;
@@ -40,18 +40,6 @@ use const PHP_URL_PATH;
 class StandaloneHandler
 {
 
-	/** @var SwaggerConfig */
-	private $config;
-
-	/** @var SpecGenerator */
-	private $generator;
-
-	/** @var UiRenderer */
-	private $renderer;
-
-	/** @var AssetLocator */
-	private $assetLocator;
-
 	/** @var callable|null */
 	private $uiGuard = null;
 
@@ -59,16 +47,12 @@ class StandaloneHandler
 	private $specGuard = null;
 
 	public function __construct(
-		SwaggerConfig $config,
-		SpecGenerator $generator,
-		UiRenderer $renderer,
-		AssetLocator $assetLocator
+		private readonly SwaggerConfig $config,
+		private readonly SpecGenerator $generator,
+		private readonly UiRenderer $renderer,
+		private readonly AssetLocator $assetLocator,
 	)
 	{
-		$this->config = $config;
-		$this->generator = $generator;
-		$this->renderer = $renderer;
-		$this->assetLocator = $assetLocator;
 	}
 
 	/**
@@ -157,7 +141,7 @@ class StandaloneHandler
 			$specUrl,
 			$cssUrl,
 			$jsUrl,
-			$standaloneJsUrl
+			$standaloneJsUrl,
 		);
 
 		header('Content-Type: text/html; charset=UTF-8');
