@@ -27,14 +27,23 @@ docker-compose exec server composer check    # phpstan + phpcs + tests
 
 Individual checks: `composer check:phpstan` (level 8, `src/` only), `composer check:phpcs` / `check:phpcbf` (`src` and `bin`), `composer check:tests`.
 
-Tests use **Nette Tester** (not PHPUnit). Each test file is a standalone script (`require __DIR__ . '/../bootstrap.php'`, `TestCase` subclass, `(new XTest())->run()` at the end). Run a single file or method:
+Tests use **Nette Tester** (not PHPUnit). Each test file is a standalone script (`require __DIR__ . '/../bootstrap.php'`, `TestCase` subclass, `(new XTest())->run()` at the end). Run a single file or method (inside the container):
 
 ```bash
 vendor/bin/tester tests/Spec/SpecGeneratorTest.php
 php tests/Spec/SpecGeneratorTest.php --method=testConstructorAcceptsCustomAdapter
 ```
 
-CI (`.github/workflows/ci.yml`, pushes and PRs) runs phpstan + tests on PHP 8.1-8.4 and phpcs on 8.4.
+`check:tests` passes `-C` (use the system php.ini): Tester 2.4, installed by the lowest-deps job, otherwise runs `php -n`, and on CI runners that drops shared extensions such as `tokenizer` (the Docker image has it built in, so this cannot be reproduced locally).
+
+Test classes are annotated `@testCase`, so Tester runs **each test method in its own parallel process**. Any temp file/dir a test creates must be unique per process (`uniqid((string) getmypid() . '_', true)`); plain `uniqid()` collides and one test's `tearDown()` deletes another's files.
+
+CI (`.github/workflows/ci.yml`, pushes and PRs) runs:
+- phpstan + tests on PHP 8.1-8.4 with default resolution (swagger-php 5 on 8.1, 7 on 8.2+), plus one job on 8.3 with swagger-php pinned to `^6.0`,
+- tests on PHP 8.1 with `--prefer-lowest` dependencies (swagger-php 4.1, nette/di 3.1, nette/application 3.1.4),
+- phpcs on 8.4.
+
+The Docker image is PHP 8.1, so locally only swagger-php 4.1/5 can be installed; to reproduce a swagger-php 6/7 issue use e.g. `docker run --rm -v "$PWD":/srv -w /srv php:8.4-cli ...` (install composer + `git unzip` first). Reproduce the lowest-deps job with `composer update --prefer-lowest`.
 
 ## Releases
 
